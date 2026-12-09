@@ -1,0 +1,9 @@
+{
+  "redirects": [
+    {
+      "source": "/",
+      "destination": "/mockup/pos-v2.html",
+      "permanent": false
+    }
+  ]
+}
