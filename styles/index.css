@@ -1,0 +1,10 @@
+/* Điểm vào duy nhất của CSS toàn cục — import trong main.tsx. Thứ tự quan trọng. */
+@import './tokens.css';      /* scale space/fs/radius + màu brand + biến cũ còn dùng */
+@import './theme.css';       /* tuỳ biến theme Primer: màu thương hiệu, bo góc, view OI (nạp sau theme primitives ở main.tsx) */
+@import './colors.css';      /* bảng màu app --app-* → biến primitives */
+@import './utilities.css';   /* AUTO-GENERATED: p-3, mb-2, fs-1, d-flex… */
+@import './base.css';
+@import './primer-overrides.css';
+@import './editor.css';
+/* @import './liquid-glass.css'; */
+@import './animations.css';

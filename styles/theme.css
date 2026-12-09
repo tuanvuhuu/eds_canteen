@@ -1,0 +1,81 @@
+/*
+ * Tuỳ biến theme @primer/primitives (thay cho `customTheme` JS trước đây). Theme light/dark của primitives nạp ở main.tsx,
+ * file này nạp sau và ghi đè biến CSS của Primer.
+ *
+ * Lưu ý: primitives khai báo biến trên phần tử có [data-color-mode] (div của ThemeProvider, và <html>), biến dẫn xuất
+ * (vd --control-checked-bgColor-rest: var(--bgColor-accent-emphasis)) được TÍNH tại đó rồi mới kế thừa xuống. Vì vậy phần
+ * ghi đè đặt trên chính phần tử BaseStyles (con trực tiếp của ThemeProvider) và phải ghi đè cả biến dẫn xuất.
+ */
+
+/* ---- Mọi chế độ ---- */
+[data-component='BaseStyles'] {
+  /* BaseStyles của Primer đọc các biến này */
+  --BaseStyles-fontFamily: var(--font-normal);
+  --BaseStyles-lineHeight: var(--lh-default);
+
+  /* radii [4,6,8,16] của theme cũ: Button/TextInput/Dialog/SegmentedControl… dùng radii.2, Checkbox/ProgressBar radii.1 */
+  --borderRadius-small: var(--radius-1);
+  --borderRadius-medium: var(--radius-2);
+}
+
+/* ---- Light: viền nút mặc định nhạt (cả app chính và view OI) ---- */
+[data-color-mode='light'] > [data-component='BaseStyles'] {
+  --button-default-borderColor-rest: #00000014;
+  --button-default-borderColor-hover: #00000014;
+  --button-default-borderColor-active: #00000014;
+  --button-default-borderColor-disabled: #00000014;
+}
+
+/* ---- Light, app chính: màu thương hiệu (--brand-* ở tokens.css, theo layout.mainColor) ----
+ * View OI giữ màu Primer mặc định. Cột phải: key màu của theme cũ. */
+[data-color-mode='light'] > [data-component='BaseStyles']:not([data-app-view='oi']) {
+  --fgColor-accent: var(--brand-primary); /* accent.fg */
+  --fgColor-link: var(--brand-primary); /* accent.fg (Link) */
+  --focus-outlineColor: var(--brand-primary); /* accent.fg (focus ring) */
+  --borderColor-accent-emphasis: var(--brand-primary); /* accent.fg (TextInput focus) */
+  --control-checked-bgColor-rest: var(--brand-primary); /* accent.fg (Checkbox/Radio checked) */
+  --control-checked-bgColor-hover: var(--brand-primary);
+  --control-checked-bgColor-active: var(--brand-primary);
+  --control-checked-borderColor-rest: var(--brand-primary);
+  --bgColor-accent-emphasis: var(--brand-primary); /* accent.emphasis */
+  --borderColor-accent-muted: var(--brand-primary-muted); /* accent.muted */
+  --bgColor-accent-muted: var(--brand-primary-subtle); /* accent.subtle */
+  --borderColor-success-muted: #e7f8ef; /* success.muted */
+  --button-default-bgColor-rest: #fff; /* btn.bg */
+  --button-primary-bgColor-rest: var(--brand-primary); /* btn.primary.bg */
+  --button-primary-bgColor-hover: var(--brand-primary); /* btn.primary.hoverBg */
+  --button-primary-bgColor-active: var(--brand-primary); /* btn.primary.selectedBg */
+  --button-primary-bgColor-disabled: var(--brand-primary-muted); /* btn.primary.disabledBg */
+  --button-primary-borderColor-disabled: var(--brand-primary-muted); /* biến dẫn xuất từ bgColor-disabled → phải ghi đè riêng */
+  --underlineNav-borderColor-active: var(--brand-primary); /* primer.border.active */
+  --borderColor-default: #00000014; /* border.default */
+  --borderColor-muted: rgb(239, 243, 244); /* border.muted */
+}
+
+/* ToggleSwitch dùng chung --control-checked-* với Checkbox nhưng ở theme cũ KHÔNG theo màu thương hiệu → lấy lại giá trị
+ * mặc định của theme: lưu trên phần tử mang theme (trước khi bị ghi đè) rồi gán lại cho ToggleSwitch. */
+[data-color-mode] {
+  --theme-control-checked-bgColor-rest: var(--control-checked-bgColor-rest);
+  --theme-control-checked-bgColor-hover: var(--control-checked-bgColor-hover);
+  --theme-control-checked-bgColor-active: var(--control-checked-bgColor-active);
+  --theme-control-checked-borderColor-rest: var(--control-checked-borderColor-rest);
+}
+
+[data-component='BaseStyles'] [class*='prc-ToggleSwitch-'] {
+  --control-checked-bgColor-rest: var(--theme-control-checked-bgColor-rest);
+  --control-checked-bgColor-hover: var(--theme-control-checked-bgColor-hover);
+  --control-checked-bgColor-active: var(--theme-control-checked-bgColor-active);
+  --control-checked-borderColor-rest: var(--theme-control-checked-borderColor-rest);
+}
+
+/* ---- View OI (màn OI / Handy tại xưởng): font Nunito + thang chữ [13,16,20,…] (--fs-* / --font-normal ở tokens.css) ---- */
+[data-component='BaseStyles'][data-app-view='oi'] {
+  --fontStack-system: var(--font-normal);
+  --fontStack-sansSerif: var(--font-normal);
+  --text-body-size-small: var(--fs-0);
+  --text-body-size-medium: var(--fs-1);
+  --text-body-size-large: var(--fs-2);
+  --text-body-shorthand-small: 400 var(--fs-0) / 1.6666 var(--font-normal);
+  --text-body-shorthand-medium: 400 var(--fs-1) / 1.4285 var(--font-normal);
+  --text-body-shorthand-large: 400 var(--fs-2) / 1.5 var(--font-normal);
+}

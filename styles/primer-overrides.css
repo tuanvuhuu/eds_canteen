@@ -1,0 +1,78 @@
+/* Ghi đè style bên trong component Primer bằng class toàn cục */
+
+/* TextInputNumber */
+.input-align-right input {
+  text-align: right;
+}
+
+/* Ô nhập không viền trong lưới (vd. DataTable Header, nhập liệu chi tiết chứng từ) */
+.text-input-noborder {
+  outline: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+/* BaiVietNoiDungForm */
+.text-input-bold input {
+  font-weight: bolder;
+}
+
+/* Các combobox trong components/editor/** */
+.button-left span {
+  justify-content: start;
+}
+
+/* ThietLapCoBanForm */
+.radio-horizontal div[class*="prc-CheckboxOrRadioGroup-Body-"] {
+  flex-direction: row;
+}
+
+.radio-horizontal div[class*="prc-CheckboxOrRadioGroup-Body-"]>div {
+  margin-top: 0px;
+  margin-bottom: 0px;
+  margin-right: 1rem;
+}
+
+/* SegmentedControl (class do Primer sinh ra) + SegementedControlWraper */
+/* span.segmentedControl-content {
+  border-radius: 16px !important;
+}
+
+.segment ul {
+  border-radius: 16px !important;
+}
+
+.segment-button-custom-highlight[aria-pressed="true"] span {
+  background-color: var(--seg-color);
+  color: #ffff;
+  border-color: var(--seg-color);
+}
+
+.segment-button-custom-highlight[aria-pressed="true"] svg {
+  fill: #ffff;
+}
+
+.segment-button-custom-highlight span {
+  font-weight: 800;
+} */
+
+/* Heading không có variant: v36 dùng theme fontSizes.5 (= --fs-5, 40px), v38 dùng --text-title-size-large (32px).
+ * Độ ưu tiên (0,1,0): thấp hơn class codemod dạng `h2.x` (0,1,1) nên chỗ nào đã tự đặt cỡ chữ vẫn giữ nguyên. */
+[data-component='Heading']:where(:not([data-variant])) {
+  font-size: var(--fs-5);
+}
+
+.w-full-important {
+  width: 100% !important;
+}
+
+.action-list-item-selected button{
+  background-color: var(--app-accent-subtle);
+  color: var(--app-accent-emphasis);
+  transition: all 0.3;
+}
+
+.action-list-item-selected span {
+  background-color: var(--app-accent-subtle);
+  color: var(--app-accent-emphasis);
+}

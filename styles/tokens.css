@@ -1,0 +1,86 @@
+/*
+ * Design tokens của app (scale giữ đúng chỉ số theme Primer cũ để code cũ không đổi):
+ *   theme.space[n] → --space-n,  theme.fontSizes[n] → --fs-n,  theme.radii[n] → --radius-n
+ * Tuỳ biến biến CSS của Primer (màu thương hiệu, bo góc…) nằm ở theme.css; bảng màu --app-* ở colors.css.
+ * Đơn vị: rem với gốc 16px (mặc định trình duyệt) — 1rem = 16px, 0.875rem = 14px. Viền 1–2px giữ px.
+ * Breakpoints (544 / 768 / 1012 / 1280px) KHÔNG khai báo được thành biến cho media query — viết cứng.
+ */
+:root {
+  /* space — mặc định Primer (customTheme không ghi đè) */
+  --space-0: 0;
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 1rem;
+  --space-4: 1.5rem;
+  --space-5: 2rem;
+  --space-6: 2.5rem;
+  --space-7: 3rem;
+  --space-8: 4rem;
+  --space-9: 5rem;
+  --space-10: 6rem;
+  --space-11: 7rem;
+  --space-12: 8rem;
+
+  /* fontSizes — customTheme của AppPrivteContent (lưu ý: --fs-3 = 24px, không phải 20px như mặc định Primer) */
+  --fs-0: 0.75rem;
+  --fs-1: 0.875rem;
+  --fs-2: 1rem;
+  --fs-3: 1.5rem;
+  --fs-4: 2rem;
+  --fs-5: 2.5rem;
+  --fs-6: 3rem;
+  --fs-7: 3.5rem;
+
+  /* radii — customTheme ghi đè */
+  --radius-0: 0.25rem;
+  --radius-1: 0.375rem;
+  --radius-2: 0.5rem;
+  --radius-3: 1rem;
+
+  /* fontWeights — mặc định Primer v36 */
+  --fw-light: 300;
+  --fw-normal: 400;
+  --fw-semibold: 500;
+  --fw-bold: 600;
+  --fw-bolder: 800;
+
+  /* lineHeights — mặc định Primer v36 */
+  --lh-condensed-ultra: 1;
+  --lh-condensed: 1.25;
+  --lh-default: 1.5;
+
+  /* fonts — mặc định Primer v36 */
+  --font-normal: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif,
+    "Apple Color Emoji", "Segoe UI Emoji";
+  --font-mono: var(--fontStack-monospace, SFMono-Regular, Consolas, "Liberation Mono", Menlo, Courier, monospace);
+
+  /* Màu thương hiệu. `--primary` được App.tsx set runtime lên <html> theo layout.mainColor
+   * (view OI / trước khi đăng nhập không set → dùng mặc định bên dưới).
+   * muted/subtle = trộn với trắng 70% / 85% (như mix() của theme cũ). Dùng trong theme.css. */
+  --primary: #de3f0f;
+  --brand-primary: var(--primary);
+  --brand-primary-muted: color-mix(in srgb, var(--brand-primary), #ffffff 70%);
+  --brand-primary-subtle: color-mix(in srgb, var(--brand-primary), #ffffff 85%);
+
+  /* ---- Biến cũ từ index.css, vẫn còn được dùng. Code mới dùng --fs-* / --app-* thay thế. ---- */
+  --font-size-mini: 0.625rem; /* PhanTuyenPage */
+  --font-size-small: 0.75rem; /* PhanTuyenPage */
+  --secondary: #0969da; /* RangeInput */
+  --accent-fg: #0969da; /* NavExpanded */
+  --accent-muted: rgba(84, 174, 255, 0.4); /* NavExpanded */
+  --open-emphasis: #1f883d; /* Steps */
+}
+
+/* View OI — màn OI / Handy tại xưởng (<BaseStyles data-app-view="oi">) dùng scale chữ + font lớn hơn. */
+[data-app-view='oi'] {
+  --fs-0: 0.8125rem;
+  --fs-1: 1rem;
+  --fs-2: 1.25rem;
+  --fs-3: 1.5rem;
+  --fs-4: 2rem;
+  --fs-5: 2.5rem;
+  --fs-6: 3rem;
+  --fs-7: 3.5rem;
+  --font-normal: Nunito, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, monospace;
+}

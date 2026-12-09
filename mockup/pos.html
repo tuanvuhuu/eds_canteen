@@ -1,0 +1,973 @@
+<!DOCTYPE html>
+<html lang="vi" data-color-mode="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Edison POS – Canteen & School Shop</title>
+<!-- Token dùng chung của dự án: space / fs / radius / font / --primary -->
+<link rel="stylesheet" href="../styles/tokens.css">
+<style>
+/* ===== Biến Primer primitives (light) + ghi đè như styles/theme.css & colors.css ===== */
+:root{
+  --primary:#1f6feb; /* App.tsx set runtime theo layout.mainColor – ở mockup đổi bằng chấm màu trên header */
+  --brand-primary:var(--primary);
+  --brand-primary-muted:color-mix(in srgb,var(--brand-primary),#fff 70%);
+  --brand-primary-subtle:color-mix(in srgb,var(--brand-primary),#fff 88%);
+
+  --fgColor-default:#1f2328; --fgColor-muted:#59636e; --fgColor-onEmphasis:#fff;
+  --bgColor-default:#ffffff; --bgColor-muted:#f6f8fa; --bgColor-inset:#f1f3f6;
+  --borderColor-default:#00000014; --borderColor-muted:rgb(239,243,244);
+
+  --app-accent-emphasis:var(--brand-primary); --app-accent-fg:var(--brand-primary);
+  --app-accent-muted:var(--brand-primary-muted); --app-accent-subtle:var(--brand-primary-subtle);
+  --app-success-fg:#1a7f37; --app-success-emphasis:#1f883d; --app-success-subtle:#dafbe1; --app-success-muted:#e7f8ef;
+  --app-danger-fg:#d1242f; --app-danger-emphasis:#cf222e; --app-danger-subtle:#ffebe9; --app-danger-muted:#ffcecb;
+  --app-attention-fg:#9a6700; --app-attention-emphasis:#bf8700; --app-attention-subtle:#fff8c5; --app-attention-muted:#f5e0a0;
+  --app-done-fg:#8250df; --app-done-subtle:#fbefff;
+  --app-neutral-muted:#818b981f;
+  --app-shadow-small:0 1px 1px 0 #1f23280a,0 1px 2px 0 #1f232808;
+  --app-shadow-medium:0 1px 1px 0 #25292e1a,0 3px 6px 0 #25292e1f;
+  --app-shadow-large:0 0 0 1px #d1d9e080,0 24px 48px 0 #25292e3d;
+
+  --space-1:.25rem;--space-2:.5rem;--space-3:1rem;--space-4:1.5rem;--space-5:2rem;
+  --fs-0:.75rem;--fs-1:.875rem;--fs-2:1rem;--fs-3:1.5rem;--fs-4:2rem;
+  --radius-0:.25rem;--radius-1:.375rem;--radius-2:.5rem;--radius-3:1rem;
+  --fw-semibold:500;--fw-bold:600;--fw-bolder:800;
+
+  --header-h:60px; --rail-w:104px; --cart-w:420px;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{
+  font-size:var(--fs-1);color:var(--fgColor-default);background:var(--bgColor-inset);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Roboto","Helvetica Neue",sans-serif;
+  -webkit-font-smoothing:antialiased;overflow:hidden;
+}
+button{font:inherit;color:inherit;cursor:pointer}
+input{font:inherit;color:inherit}
+.num{font-variant-numeric:tabular-nums}
+.muted{color:var(--fgColor-muted)}
+.kbd{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:20px;padding:0 5px;border-radius:var(--radius-0);
+  border:1px solid var(--borderColor-default);background:var(--bgColor-muted);font-size:11px;font-weight:var(--fw-bold);color:var(--fgColor-muted)}
+.kbd.on-emph{background:#ffffff26;border-color:#ffffff40;color:#fff}
+svg.ic{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+/* ===== Button (Primer-like, như components-ui/button) ===== */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:36px;padding:0 14px;border-radius:var(--radius-2);
+  border:1px solid var(--borderColor-default);background:#fff;font-weight:var(--fw-semibold);white-space:nowrap;transition:background .15s,border-color .15s,transform .05s}
+.btn:hover{background:var(--bgColor-muted)}
+.btn:active{transform:scale(.98)}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.btn.primary{background:var(--brand-primary);border-color:var(--brand-primary);color:#fff}
+.btn.primary:hover{filter:brightness(1.06)}
+.btn.primary[disabled]{background:var(--brand-primary-muted);border-color:var(--brand-primary-muted);filter:none}
+.btn.success{background:var(--app-success-emphasis);border-color:var(--app-success-emphasis);color:#fff}
+.btn.danger-ghost{color:var(--app-danger-fg)}
+.btn.invisible{border-color:transparent;background:transparent}
+.btn.invisible:hover{background:var(--app-neutral-muted)}
+.btn.lg{height:48px;font-size:var(--fs-2);border-radius:var(--radius-2)}
+.btn.icon{width:36px;padding:0}
+.btn.sm{height:28px;padding:0 10px;font-size:var(--fs-0)}
+
+/* ===== Tag (components-ui/tag: nền muted, không viền) ===== */
+.tag{display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 8px;border-radius:999px;font-size:var(--fs-0);font-weight:var(--fw-semibold);
+  background:var(--app-neutral-muted);color:var(--fgColor-default);white-space:nowrap}
+.tag.accent{background:var(--app-accent-subtle);color:var(--app-accent-fg)}
+.tag.success{background:var(--app-success-subtle);color:var(--app-success-fg)}
+.tag.danger{background:var(--app-danger-subtle);color:var(--app-danger-fg)}
+.tag.attention{background:var(--app-attention-subtle);color:var(--app-attention-fg)}
+.tag.done{background:var(--app-done-subtle);color:var(--app-done-fg)}
+.tag.sm{height:18px;padding:0 6px;font-size:10.5px}
+
+/* ===== Layout ===== */
+.app{display:grid;grid-template-rows:var(--header-h) 1fr;height:100vh}
+.main{display:grid;grid-template-columns:var(--rail-w) 1fr var(--cart-w);min-height:0}
+
+/* Header */
+.header{display:flex;align-items:center;gap:var(--space-3);padding:0 var(--space-3);background:#fff;border-bottom:1px solid var(--borderColor-default)}
+.brand{display:flex;align-items:center;gap:10px;min-width:calc(var(--rail-w) + 60px)}
+.brand-logo{width:34px;height:34px;border-radius:10px;background:var(--brand-primary);color:#fff;display:grid;place-items:center;font-weight:var(--fw-bolder);font-size:15px;letter-spacing:-.5px}
+.brand b{display:block;font-size:var(--fs-2);line-height:1.1}
+.brand small{color:var(--fgColor-muted);font-size:var(--fs-0)}
+.seg{display:inline-flex;padding:3px;border-radius:var(--radius-2);background:var(--bgColor-muted);border:1px solid var(--borderColor-default)}
+.seg button{border:0;background:transparent;height:32px;padding:0 12px;border-radius:6px;font-weight:var(--fw-semibold);color:var(--fgColor-muted);display:flex;align-items:center;gap:6px}
+.seg button.active{background:#fff;color:var(--fgColor-default);box-shadow:var(--app-shadow-medium)}
+.seg button.active .dot{background:var(--brand-primary)}
+.seg .dot{width:7px;height:7px;border-radius:50%;background:#c4c9cf}
+.order-tabs{display:flex;align-items:center;gap:4px;margin-left:var(--space-2);overflow-x:auto;scrollbar-width:none}
+.order-tab{display:flex;align-items:center;gap:6px;height:34px;padding:0 6px 0 12px;border-radius:var(--radius-2);border:1px solid transparent;background:transparent;font-weight:var(--fw-semibold);color:var(--fgColor-muted);white-space:nowrap}
+.order-tab:hover{background:var(--bgColor-muted)}
+.order-tab.active{background:var(--app-accent-subtle);color:var(--app-accent-fg);border-color:var(--app-accent-muted)}
+.order-tab .count{font-size:11px;min-width:18px;height:18px;border-radius:9px;background:var(--brand-primary);color:#fff;display:grid;place-items:center;padding:0 5px}
+.order-tab .x{width:20px;height:20px;border-radius:5px;display:grid;place-items:center;opacity:.6}
+.order-tab .x:hover{background:#0000000f;opacity:1}
+.header-right{margin-left:auto;display:flex;align-items:center;gap:var(--space-2)}
+.status-pill{display:flex;align-items:center;gap:6px;height:32px;padding:0 10px;border-radius:999px;background:var(--app-success-subtle);color:var(--app-success-fg);font-size:var(--fs-0);font-weight:var(--fw-bold)}
+.status-pill i{width:7px;height:7px;border-radius:50%;background:currentColor;box-shadow:0 0 0 3px #1a7f3726}
+.shift{display:flex;flex-direction:column;line-height:1.2;text-align:right;font-size:var(--fs-0)}
+.shift b{font-size:var(--fs-1)}
+.avatar{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:var(--fw-bold);color:#fff;flex:none}
+.badge-btn{position:relative}
+.badge-btn .badge{position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;border-radius:9px;background:var(--app-danger-emphasis);color:#fff;font-size:11px;font-weight:var(--fw-bold);display:grid;place-items:center;padding:0 4px;border:2px solid #fff}
+.colors{display:flex;gap:4px;padding:0 4px}
+.colors button{width:14px;height:14px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px var(--borderColor-default);padding:0}
+.colors button.on{box-shadow:0 0 0 2px var(--fgColor-default)}
+
+/* Category rail */
+.rail{background:#fff;border-right:1px solid var(--borderColor-default);overflow-y:auto;padding:var(--space-2);display:flex;flex-direction:column;gap:4px}
+.cat{border:0;background:transparent;border-radius:var(--radius-2);padding:10px 4px;display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--fgColor-muted);font-size:var(--fs-0);font-weight:var(--fw-semibold);text-align:center;line-height:1.2;position:relative}
+.cat .em{font-size:24px;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:var(--bgColor-muted);transition:transform .15s}
+.cat:hover .em{transform:translateY(-1px)}
+.cat.active{color:var(--app-accent-fg);background:var(--app-accent-subtle)}
+.cat.active .em{background:#fff;box-shadow:var(--app-shadow-medium)}
+.cat .n{font-size:10px;color:var(--fgColor-muted);font-weight:400}
+
+/* Catalog */
+.catalog{display:flex;flex-direction:column;min-width:0;min-height:0}
+.toolbar{display:flex;align-items:center;gap:var(--space-2);padding:var(--space-3);padding-bottom:var(--space-2)}
+.search{flex:1;display:flex;align-items:center;gap:8px;height:44px;padding:0 6px 0 12px;background:#fff;border:1px solid var(--borderColor-default);border-radius:var(--radius-2);box-shadow:var(--app-shadow-small)}
+.search:focus-within{border-color:var(--brand-primary);box-shadow:0 0 0 3px var(--app-accent-subtle)}
+.search input{flex:1;border:0;outline:0;background:transparent;font-size:var(--fs-2);min-width:0}
+.chips{display:flex;gap:6px;padding:0 var(--space-3) var(--space-2);overflow-x:auto;scrollbar-width:none}
+.chip{height:30px;padding:0 12px;border-radius:999px;border:1px solid var(--borderColor-default);background:#fff;font-weight:var(--fw-semibold);font-size:var(--fs-0);white-space:nowrap;color:var(--fgColor-muted)}
+.chip.active{background:var(--fgColor-default);color:#fff;border-color:var(--fgColor-default)}
+.section-title{display:flex;align-items:baseline;gap:8px;padding:var(--space-1) var(--space-3) var(--space-2)}
+.section-title h2{margin:0;font-size:var(--fs-2)}
+.grid-wrap{flex:1;overflow-y:auto;padding:0 var(--space-3) var(--space-3)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:12px}
+.pcard{position:relative;display:flex;flex-direction:column;background:#fff;border:1px solid var(--borderColor-default);border-radius:var(--radius-3);padding:8px;text-align:left;
+  box-shadow:var(--app-shadow-small);transition:transform .12s,box-shadow .12s,border-color .12s;user-select:none}
+.pcard:hover{transform:translateY(-2px);box-shadow:var(--app-shadow-medium);border-color:var(--app-accent-muted)}
+.pcard:active{transform:scale(.98)}
+.pcard.in-cart{border-color:var(--brand-primary);box-shadow:0 0 0 1px var(--brand-primary),var(--app-shadow-medium)}
+.pcard.out{opacity:.55;cursor:not-allowed}
+.pcard.out:hover{transform:none;box-shadow:var(--app-shadow-small);border-color:var(--borderColor-default)}
+.pimg{aspect-ratio:4/3;border-radius:12px;display:grid;place-items:center;font-size:46px;position:relative;overflow:hidden}
+.pimg .tl{position:absolute;top:6px;left:6px;display:flex;gap:4px;flex-wrap:wrap}
+.pimg .alg{position:absolute;bottom:6px;left:6px;display:flex;gap:3px}
+.pimg .alg span{font-size:11px;background:#ffffffe0;border-radius:6px;padding:1px 5px;font-weight:var(--fw-bold);color:var(--app-danger-fg)}
+.qty-badge{position:absolute;top:-8px;right:-8px;min-width:28px;height:28px;border-radius:14px;background:var(--brand-primary);color:#fff;font-weight:var(--fw-bolder);display:grid;place-items:center;padding:0 7px;border:3px solid var(--bgColor-inset);animation:pop .2s}
+@keyframes pop{0%{transform:scale(.4)}70%{transform:scale(1.15)}100%{transform:scale(1)}}
+.pname{margin:8px 4px 2px;font-weight:var(--fw-semibold);line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.6em}
+.pmeta{display:flex;align-items:center;justify-content:space-between;margin:0 4px 2px;gap:6px}
+.pprice{font-weight:var(--fw-bolder);font-size:var(--fs-2);color:var(--fgColor-default)}
+.pstock{font-size:11px;color:var(--fgColor-muted)}
+.pstock.low{color:var(--app-attention-fg);font-weight:var(--fw-bold)}
+.psku{font-size:11px;color:var(--fgColor-muted);margin:0 4px}
+
+/* Cart */
+.cart{background:#fff;border-left:1px solid var(--borderColor-default);display:flex;flex-direction:column;min-height:0}
+.cust{padding:var(--space-3);border-bottom:1px solid var(--borderColor-default)}
+.identify{width:100%;border:1.5px dashed var(--app-accent-muted);background:var(--app-accent-subtle);border-radius:var(--radius-3);padding:14px;display:flex;align-items:center;gap:12px;text-align:left;color:var(--app-accent-fg);transition:background .15s}
+.identify:hover{background:color-mix(in srgb,var(--brand-primary),#fff 82%)}
+.identify .ring{width:44px;height:44px;border-radius:12px;background:var(--brand-primary);color:#fff;display:grid;place-items:center;flex:none}
+.identify b{display:block;font-size:var(--fs-2)}
+.identify small{color:var(--fgColor-muted)}
+.cust-row{display:flex;gap:8px;margin-top:8px}
+.cust-row .btn{flex:1}
+.cust-card{display:flex;gap:12px;align-items:flex-start}
+.cust-card .avatar{width:48px;height:48px;font-size:var(--fs-2);border-radius:14px}
+.cust-card .info{flex:1;min-width:0}
+.cust-card .name{font-weight:var(--fw-bold);font-size:var(--fs-2);display:flex;align-items:center;gap:6px}
+.cust-card .sub{font-size:var(--fs-0);color:var(--fgColor-muted);margin-top:2px}
+.wallet{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.wbox{background:var(--bgColor-muted);border-radius:var(--radius-2);padding:8px 10px}
+.wbox small{display:block;font-size:11px;color:var(--fgColor-muted)}
+.wbox b{font-size:var(--fs-2)}
+.bar{height:5px;border-radius:3px;background:#0000000f;margin-top:6px;overflow:hidden;display:flex}
+.bar i{display:block;height:100%;background:var(--app-success-emphasis);transition:width .25s}
+.bar i.pending{background:var(--brand-primary)}
+.bar i.over{background:var(--app-danger-emphasis)}
+.alerts{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.alert{display:flex;gap:8px;align-items:flex-start;padding:8px 10px;border-radius:var(--radius-2);font-size:var(--fs-0);line-height:1.4}
+.alert svg{margin-top:1px}
+.alert.danger{background:var(--app-danger-subtle);color:var(--app-danger-fg)}
+.alert.attention{background:var(--app-attention-subtle);color:var(--app-attention-fg)}
+.alert.success{background:var(--app-success-subtle);color:var(--app-success-fg)}
+.alert.accent{background:var(--app-accent-subtle);color:var(--app-accent-fg)}
+.alert b{font-weight:var(--fw-bold)}
+
+.lines-head{display:flex;align-items:center;justify-content:space-between;padding:10px var(--space-3) 4px}
+.lines-head b{font-size:var(--fs-1)}
+.lines{flex:1;overflow-y:auto;padding:0 var(--space-2) var(--space-2)}
+.line{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:10px 8px;border-radius:var(--radius-2);animation:slidein .18s}
+.line:hover{background:var(--bgColor-muted)}
+.line+.line{border-top:1px solid var(--borderColor-muted)}
+@keyframes slidein{from{opacity:0;transform:translateX(8px)}to{opacity:1;transform:none}}
+.line .ln{font-weight:var(--fw-semibold);display:flex;align-items:center;gap:6px;min-width:0}
+.line .ln span.t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.line .lp{font-size:var(--fs-0);color:var(--fgColor-muted)}
+.line .lt{font-weight:var(--fw-bold);text-align:right}
+.line .warn{grid-column:1/-1;font-size:11px;font-weight:var(--fw-semibold);display:flex;gap:4px;align-items:center}
+.line .warn.danger{color:var(--app-danger-fg)}
+.line .warn.attention{color:var(--app-attention-fg)}
+.line.flag-danger{background:var(--app-danger-subtle)}
+.line.flag-attention{background:color-mix(in srgb,var(--app-attention-subtle),#fff 40%)}
+.stepper{display:inline-flex;align-items:center;border:1px solid var(--borderColor-default);border-radius:var(--radius-2);background:#fff;height:32px}
+.stepper button{width:32px;height:30px;border:0;background:transparent;font-size:18px;line-height:1;color:var(--fgColor-muted);border-radius:var(--radius-2)}
+.stepper button:hover{background:var(--bgColor-muted);color:var(--fgColor-default)}
+.stepper span{min-width:28px;text-align:center;font-weight:var(--fw-bold)}
+.line .right{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.empty{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:var(--fgColor-muted);text-align:center;padding:var(--space-4)}
+.empty .em{width:72px;height:72px;border-radius:50%;background:var(--bgColor-muted);display:grid;place-items:center;font-size:32px}
+
+.cart-foot{border-top:1px solid var(--borderColor-default);padding:var(--space-3);display:flex;flex-direction:column;gap:10px;background:#fff}
+.quick{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.quick .btn{height:34px;font-size:var(--fs-0)}
+.sum{display:flex;flex-direction:column;gap:4px}
+.sum .r{display:flex;justify-content:space-between;color:var(--fgColor-muted)}
+.sum .r.total{color:var(--fgColor-default);font-size:var(--fs-2);font-weight:var(--fw-bold);margin-top:2px}
+.sum .r.total b{font-size:var(--fs-3);font-weight:var(--fw-bolder);letter-spacing:-.5px}
+.after{font-size:var(--fs-0);padding:8px 10px;border-radius:var(--radius-2);display:flex;gap:6px;align-items:center}
+.pay-btn{height:56px;font-size:17px;font-weight:var(--fw-bold);border-radius:var(--radius-3);justify-content:space-between;padding:0 18px}
+.pay-btn .amt{font-size:19px;font-weight:var(--fw-bolder)}
+
+/* ===== Modal (components-ui/modal) ===== */
+.overlay{position:fixed;inset:0;background:#1f232866;display:none;align-items:center;justify-content:center;z-index:50;padding:var(--space-3);backdrop-filter:blur(2px)}
+.overlay.open{display:flex;animation:fade .15s}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.modal{background:#fff;border-radius:var(--radius-3);box-shadow:var(--app-shadow-large);width:min(980px,100%);max-height:calc(100vh - 32px);display:flex;flex-direction:column;overflow:hidden;animation:rise .2s}
+@keyframes rise{from{transform:translateY(12px) scale(.98);opacity:0}to{transform:none;opacity:1}}
+.modal-h{display:flex;align-items:center;gap:10px;padding:14px var(--space-3);border-bottom:1px solid var(--borderColor-default)}
+.modal-h h3{margin:0;font-size:var(--fs-2);flex:1}
+.modal-b{flex:1;overflow:auto;min-height:0}
+.modal-f{display:flex;align-items:center;gap:8px;justify-content:flex-end;padding:12px var(--space-3);border-top:1px solid var(--borderColor-default);background:var(--bgColor-muted)}
+
+/* Identify */
+.idg{display:grid;grid-template-columns:320px 1fr;min-height:460px}
+.tap{background:linear-gradient(160deg,var(--app-accent-subtle),#fff);border-right:1px solid var(--borderColor-default);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:var(--space-4);text-align:center}
+.reader{width:150px;height:150px;border-radius:50%;display:grid;place-items:center;position:relative}
+.reader::before,.reader::after{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid var(--brand-primary);opacity:0;animation:wave 2s infinite}
+.reader::after{animation-delay:1s}
+@keyframes wave{0%{transform:scale(.6);opacity:.8}100%{transform:scale(1.15);opacity:0}}
+.reader .cardi{width:92px;height:60px;border-radius:10px;background:var(--brand-primary);color:#fff;display:flex;flex-direction:column;justify-content:space-between;padding:8px;box-shadow:var(--app-shadow-medium);animation:float 2s ease-in-out infinite;text-align:left;font-size:9px;font-weight:var(--fw-bold)}
+.reader .cardi i{display:block;width:18px;height:13px;border-radius:3px;background:#ffd76a}
+@keyframes float{50%{transform:translateY(-6px) rotate(-3deg)}}
+.people{display:flex;flex-direction:column;min-height:0}
+.people .search{margin:var(--space-3);margin-bottom:var(--space-2);box-shadow:none}
+.plist{overflow:auto;padding:0 var(--space-2) var(--space-2);max-height:420px}
+.prow{width:100%;display:flex;align-items:center;gap:12px;padding:10px;border:0;background:transparent;border-radius:var(--radius-2);text-align:left}
+.prow:hover{background:var(--bgColor-muted)}
+.prow .avatar{width:40px;height:40px;border-radius:12px}
+.prow .pi{flex:1;min-width:0}
+.prow .pi b{display:flex;gap:6px;align-items:center}
+.prow .pi small{color:var(--fgColor-muted)}
+.prow .bal{text-align:right;font-size:var(--fs-0);color:var(--fgColor-muted)}
+.prow .bal b{display:block;font-size:var(--fs-1);color:var(--fgColor-default)}
+
+/* Payment */
+.payg{display:grid;grid-template-columns:260px 1fr 280px;min-height:500px}
+.methods{padding:var(--space-3);border-right:1px solid var(--borderColor-default);display:flex;flex-direction:column;gap:8px;background:var(--bgColor-muted)}
+.method{display:flex;align-items:center;gap:10px;padding:12px;border-radius:var(--radius-2);border:1px solid var(--borderColor-default);background:#fff;text-align:left;transition:all .12s}
+.method:hover{border-color:var(--app-accent-muted)}
+.method.active{border-color:var(--brand-primary);box-shadow:0 0 0 1px var(--brand-primary);background:var(--app-accent-subtle)}
+.method[disabled]{opacity:.45;cursor:not-allowed}
+.method .mi{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;font-size:20px;flex:none}
+.method b{display:block}
+.method small{font-size:11px;color:var(--fgColor-muted)}
+.pane{padding:var(--space-4);display:flex;flex-direction:column;gap:14px;min-width:0}
+.pane h4{margin:0;font-size:var(--fs-2)}
+.bigamt{font-size:var(--fs-4);font-weight:var(--fw-bolder);letter-spacing:-1px}
+.cash-input{display:flex;align-items:center;height:60px;border:2px solid var(--brand-primary);border-radius:var(--radius-2);padding:0 14px;font-size:28px;font-weight:var(--fw-bolder);box-shadow:0 0 0 4px var(--app-accent-subtle)}
+.cash-input span{margin-left:auto;font-size:var(--fs-2);color:var(--fgColor-muted)}
+.suggest{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.suggest .btn{height:44px;font-weight:var(--fw-bold)}
+.keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.keypad .btn{height:52px;font-size:20px;font-weight:var(--fw-bold)}
+.qrbox{display:flex;gap:var(--space-4);align-items:center}
+.qr{width:200px;height:200px;padding:10px;background:#fff;border:1px solid var(--borderColor-default);border-radius:var(--radius-3);box-shadow:var(--app-shadow-medium)}
+.spinner{width:16px;height:16px;border-radius:50%;border:2px solid var(--app-accent-muted);border-top-color:var(--brand-primary);animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.compare{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;background:var(--bgColor-muted);border-radius:var(--radius-3);padding:14px}
+.compare small{display:block;color:var(--fgColor-muted);font-size:11px}
+.compare b{font-size:var(--fs-3);font-weight:var(--fw-bolder)}
+.summary{border-left:1px solid var(--borderColor-default);padding:var(--space-3);display:flex;flex-direction:column;gap:10px}
+.summary .r{display:flex;justify-content:space-between;gap:8px}
+.paid-item{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:var(--radius-2);background:var(--app-success-subtle);color:var(--app-success-fg);font-weight:var(--fw-semibold)}
+.paid-item span{flex:1}
+.paid-item button{border:0;background:transparent;color:inherit;opacity:.7;padding:0 2px}
+.remain{margin-top:auto;padding:14px;border-radius:var(--radius-3);background:var(--fgColor-default);color:#fff}
+.remain small{opacity:.7}
+.remain b{display:block;font-size:var(--fs-4);font-weight:var(--fw-bolder);letter-spacing:-1px}
+.remain.done{background:var(--app-success-emphasis)}
+
+/* Success */
+.success{padding:var(--space-5) var(--space-4);display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
+.check{width:84px;height:84px;border-radius:50%;background:var(--app-success-subtle);display:grid;place-items:center;animation:pop .35s}
+.check svg{width:44px;height:44px;stroke:var(--app-success-emphasis);stroke-width:3}
+.check path{stroke-dasharray:40;stroke-dashoffset:40;animation:draw .4s .15s forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.receipt{width:min(420px,100%);border:1px dashed var(--borderColor-default);border-radius:var(--radius-3);padding:14px;text-align:left;background:var(--bgColor-muted);display:flex;flex-direction:column;gap:6px;margin-top:6px}
+.receipt .r{display:flex;justify-content:space-between;gap:8px}
+
+/* Drawer (pre-order) */
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(460px,100%);background:#fff;box-shadow:var(--app-shadow-large);z-index:60;transform:translateX(105%);transition:transform .22s ease;display:flex;flex-direction:column}
+.drawer.open{transform:none}
+.dscrim{position:fixed;inset:0;background:#1f232840;z-index:55;display:none}
+.dscrim.open{display:block}
+.porder{border:1px solid var(--borderColor-default);border-radius:var(--radius-3);padding:12px;display:flex;flex-direction:column;gap:8px}
+.porder .top{display:flex;align-items:center;gap:8px}
+.porder .slot{margin-left:auto;font-weight:var(--fw-bold);font-size:var(--fs-0);display:flex;align-items:center;gap:4px}
+.porder ul{margin:0;padding-left:18px;color:var(--fgColor-muted);font-size:var(--fs-0)}
+
+/* Toast */
+.toasts{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);display:flex;flex-direction:column;gap:8px;z-index:80;align-items:center;pointer-events:none}
+.toast{background:var(--fgColor-default);color:#fff;padding:10px 14px;border-radius:var(--radius-2);box-shadow:var(--app-shadow-large);display:flex;gap:8px;align-items:center;font-weight:var(--fw-semibold);animation:rise .2s}
+.toast.danger{background:var(--app-danger-emphasis)}
+.toast.attention{background:#7d4e00}
+.toast.success{background:var(--app-success-emphasis)}
+
+@media (max-width:1280px){:root{--cart-w:370px;--rail-w:88px}.shift{display:none}.payg{grid-template-columns:220px 1fr 240px}}
+@media (max-width:1100px){.brand small,.brand b{display:none}.brand{min-width:auto}}
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- ===== HEADER ===== -->
+  <header class="header">
+    <div class="brand">
+      <div class="brand-logo">E</div>
+      <div><b>Edison POS</b><small>Trường TH Edison Ecopark</small></div>
+    </div>
+    <div class="seg" id="shopSeg"></div>
+    <div class="order-tabs" id="orderTabs"></div>
+    <div class="header-right">
+      <div class="colors" id="colors" title="Màu thương hiệu (layout.mainColor)"></div>
+      <button class="btn badge-btn" id="preorderBtn" title="Đơn đặt trước từ app phụ huynh">
+        <svg class="ic" viewBox="0 0 24 24"><path d="M12 8v4l3 2"/><circle cx="12" cy="12" r="9"/></svg>Đặt trước
+        <span class="badge" id="preorderBadge">4</span>
+      </button>
+      <span class="status-pill"><i></i>Online</span>
+      <div class="shift"><b>Ca sáng · 06:30–11:00</b><span class="muted">Thu ngân: Nguyễn Thị Lan</span></div>
+      <div class="avatar" style="background:#8250df">NL</div>
+    </div>
+  </header>
+
+  <div class="main">
+    <!-- ===== CATEGORY RAIL ===== -->
+    <nav class="rail" id="rail"></nav>
+
+    <!-- ===== CATALOG ===== -->
+    <section class="catalog">
+      <div class="toolbar">
+        <label class="search">
+          <svg class="ic muted" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input id="search" placeholder="Tìm món, mã SKU hoặc quét mã vạch…" autocomplete="off">
+          <span class="kbd">F3</span>
+          <button class="btn invisible icon" title="Quét mã vạch"><svg class="ic" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 8v8M11 8v8M15 8v8M18 8v8"/></svg></button>
+        </label>
+        <button class="btn lg" title="Lọc theo học sinh đang chọn: ẩn món dị ứng / bị chặn" id="safeFilter">
+          <svg class="ic" viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg>Món an toàn cho HS
+        </button>
+      </div>
+      <div class="chips" id="chips"></div>
+      <div class="section-title"><h2 id="catTitle">Tất cả</h2><span class="muted" id="catCount"></span></div>
+      <div class="grid-wrap"><div class="grid" id="grid"></div></div>
+    </section>
+
+    <!-- ===== CART ===== -->
+    <aside class="cart">
+      <div class="cust" id="cust"></div>
+      <div class="lines-head"><b id="linesTitle">Giỏ hàng</b><button class="btn invisible sm danger-ghost" id="clearCart">Xoá hết</button></div>
+      <div class="lines" id="lines"></div>
+      <div class="cart-foot">
+        <div class="quick">
+          <button class="btn" id="noteBtn"><svg class="ic" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>Ghi chú</button>
+          <button class="btn" id="discBtn"><svg class="ic" viewBox="0 0 24 24"><path d="M20 12 12 20l-8-8V4h8z"/><circle cx="8.5" cy="8.5" r="1.2"/></svg>Giảm giá</button>
+          <button class="btn" id="holdBtn"><svg class="ic" viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>Treo đơn</button>
+        </div>
+        <div class="sum" id="sum"></div>
+        <div id="after"></div>
+        <button class="btn primary pay-btn" id="payBtn"><span>Thanh toán <span class="kbd on-emph">F9</span></span><span class="amt num" id="payAmt">0đ</span></button>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<!-- ===== MODAL: NHẬN DIỆN ===== -->
+<div class="overlay" id="idModal">
+  <div class="modal" style="width:min(900px,100%)">
+    <div class="modal-h"><h3>Nhận diện người mua</h3><span class="kbd">Esc</span><button class="btn invisible icon" data-close><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <div class="modal-b">
+      <div class="idg">
+        <div class="tap">
+          <div class="reader"><div class="cardi"><i></i><span>EDISON · STUDENT</span></div></div>
+          <div><b style="font-size:var(--fs-2)">Đưa thẻ học sinh lại gần đầu đọc</b><div class="muted" style="margin-top:4px">hoặc quét mã QR động trên app Edison của học sinh / phụ huynh</div></div>
+          <button class="btn primary" id="simTap"><svg class="ic" viewBox="0 0 24 24"><path d="M5 12a7 7 0 0 1 14 0M8 12a4 4 0 0 1 8 0"/><circle cx="12" cy="12" r="1"/></svg>Giả lập quẹt thẻ</button>
+          <span class="tag success sm">Đầu đọc NFC · đã kết nối</span>
+        </div>
+        <div class="people">
+          <label class="search"><svg class="ic muted" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="pSearch" placeholder="Tìm theo tên, lớp, mã HS, mã NV…"></label>
+          <div class="plist" id="plist"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== MODAL: THANH TOÁN ===== -->
+<div class="overlay" id="payModal">
+  <div class="modal" style="width:min(1120px,100%)">
+    <div class="modal-h"><h3 id="payTitle">Thanh toán</h3><span class="kbd">Esc</span><button class="btn invisible icon" data-close><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <div class="modal-b" id="payBody"></div>
+    <div class="modal-f" id="payFoot"></div>
+  </div>
+</div>
+
+<!-- ===== DRAWER: ĐẶT TRƯỚC ===== -->
+<div class="dscrim" id="dscrim"></div>
+<aside class="drawer" id="drawer">
+  <div class="modal-h"><h3>Đơn đặt trước · hôm nay</h3><button class="btn invisible icon" id="closeDrawer"><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <div style="padding:var(--space-3);display:flex;flex-direction:column;gap:10px;overflow:auto" id="preorders"></div>
+</aside>
+
+<div class="toasts" id="toasts"></div>
+
+<script>
+/* ======================= DỮ LIỆU MẪU ======================= */
+const fmt = n => (Math.round(n)).toLocaleString('vi-VN') + 'đ';
+const SHOPS = [
+  {id:'canteen', name:'Canteen'},
+  {id:'coffee', name:'Coffee Shop'},
+  {id:'shop', name:'School Shop'},
+];
+const CATS = {
+  canteen:[{id:'all',name:'Tất cả',em:'🍱'},{id:'com',name:'Cơm & Mì',em:'🍚'},{id:'an-nhe',name:'Ăn nhẹ',em:'🥪'},{id:'sua',name:'Sữa & Sữa chua',em:'🥛'},{id:'nuoc',name:'Nước uống',em:'🧃'},{id:'trai-cay',name:'Trái cây',em:'🍉'},{id:'combo',name:'Combo',em:'🎁'}],
+  coffee:[{id:'all',name:'Tất cả',em:'☕'},{id:'tra',name:'Trà & Trà sữa',em:'🧋'},{id:'da-xay',name:'Đá xay',em:'🥤'},{id:'cafe',name:'Cà phê (GV)',em:'☕'},{id:'banh',name:'Bánh ngọt',em:'🧁'}],
+  shop:[{id:'all',name:'Tất cả',em:'🏫'},{id:'sach',name:'Sách & Vở',em:'📚'},{id:'but',name:'Bút & Mực',em:'🖊️'},{id:'dong-phuc',name:'Đồng phục',em:'👕'},{id:'tui',name:'Túi & Balo',em:'🎒'},{id:'khac',name:'Khác',em:'📐'}],
+};
+const BG = ['#fff1e6','#e8f4ff','#eafaf0','#fdf0ff','#fff8d6','#ffecec','#eef0ff','#e9fbfb'];
+let pid=0;
+const P = (shop,cat,name,price,em,o={}) => ({id:++pid,shop,cat,name,price,em,sku:o.sku||('SP'+String(pid).padStart(3,'0')),stock:o.stock??50,tags:o.tags||[],alg:o.alg||[],block:o.block||null,bg:BG[pid%BG.length],staff:o.staff});
+const PRODUCTS = [
+  P('canteen','com','Cơm gà sốt teriyaki',35000,'🍛',{tags:['Bán chạy'],alg:['Đậu nành']}),
+  P('canteen','com','Mì Ý sốt bò bằm',32000,'🍝',{alg:['Gluten','Sữa']}),
+  P('canteen','com','Phở bò Hà Nội',30000,'🍜',{stock:12}),
+  P('canteen','com','Cơm rang dưa bò',30000,'🍚'),
+  P('canteen','an-nhe','Bánh mì trứng xúc xích',18000,'🥖',{tags:['Bán chạy'],alg:['Gluten','Trứng']}),
+  P('canteen','an-nhe','Sandwich cá ngừ',22000,'🥪',{alg:['Hải sản','Gluten']}),
+  P('canteen','an-nhe','Xôi gà xé',20000,'🍙',{stock:3}),
+  P('canteen','an-nhe','Bánh quy bơ đậu phộng',12000,'🍪',{alg:['Đậu phộng','Sữa'],block:'snack'}),
+  P('canteen','an-nhe','Khoai tây chiên',15000,'🍟',{block:'fried'}),
+  P('canteen','sua','Sữa tươi TH 180ml',9000,'🥛',{alg:['Sữa']}),
+  P('canteen','sua','Sữa chua Vinamilk',7000,'🍶',{alg:['Sữa']}),
+  P('canteen','sua','Sữa đậu nành Fami',8000,'🧃',{alg:['Đậu nành']}),
+  P('canteen','nuoc','Nước cam ép',15000,'🍊',{tags:['Healthy']}),
+  P('canteen','nuoc','Nước suối Aquafina',6000,'💧'),
+  P('canteen','nuoc','Coca-Cola lon',12000,'🥤',{block:'soda'}),
+  P('canteen','nuoc','Trà chanh',10000,'🍋',{stock:0}),
+  P('canteen','trai-cay','Hộp dưa hấu cắt sẵn',12000,'🍉',{tags:['Healthy']}),
+  P('canteen','trai-cay','Chuối (2 quả)',8000,'🍌',{tags:['Healthy']}),
+  P('canteen','combo','Combo sáng: Bánh mì + Sữa',24000,'🎁',{tags:['Combo','-3k'],alg:['Gluten','Sữa']}),
+  P('canteen','combo','Combo trưa: Cơm + Nước cam',45000,'🍱',{tags:['Combo','-5k'],alg:['Đậu nành']}),
+  P('coffee','tra','Trà sữa trân châu',25000,'🧋',{tags:['Bán chạy'],alg:['Sữa']}),
+  P('coffee','tra','Trà đào cam sả',28000,'🍑'),
+  P('coffee','tra','Trà vải',25000,'🥭'),
+  P('coffee','da-xay','Matcha đá xay',35000,'🍵',{alg:['Sữa']}),
+  P('coffee','da-xay','Socola đá xay',35000,'🍫',{alg:['Sữa']}),
+  P('coffee','cafe','Cà phê sữa đá',25000,'☕',{staff:true,tags:['GV/NV']}),
+  P('coffee','cafe','Bạc xỉu',28000,'🥛',{staff:true,tags:['GV/NV'],alg:['Sữa']}),
+  P('coffee','cafe','Americano',30000,'☕',{staff:true,tags:['GV/NV']}),
+  P('coffee','banh','Croissant bơ',22000,'🥐',{alg:['Gluten','Sữa']}),
+  P('coffee','banh','Bánh muffin việt quất',20000,'🧁',{alg:['Gluten','Trứng']}),
+  P('shop','sach','Sách bài tập',35000,'📘',{sku:'SBT001'}),
+  P('shop','sach','Giáo trình HSK 4 – Sách bài tập 2',145000,'📗',{sku:'TQ37'}),
+  P('shop','sach','Giáo trình HSK 4 – Sách bài học 2',215000,'📕',{sku:'TQ36'}),
+  P('shop','sach','Lift 1 Student\'s Book + Sticker',1180000,'📙',{sku:'SQT115',stock:6}),
+  P('shop','sach','Lift Fundamentals Language Companion',260000,'📒',{sku:'SQT114'}),
+  P('shop','but','Mực ống SPN-100A',28000,'🖋️',{sku:'SS49'}),
+  P('shop','but','Hộp 6 ống mực tím Schneider',25000,'🟪',{sku:'SS48'}),
+  P('shop','but','Bút máy Zippi thân ngắn',125000,'🖊️',{sku:'SS14',tags:['Bán chạy']}),
+  P('shop','but','Bút Preppy PSQ 300',95000,'✒️',{sku:'SS15'}),
+  P('shop','but','Bút bi TL023',6000,'🖊️',{sku:'HHSSBB01'}),
+  P('shop','dong-phuc','Áo đồng phục hè (size 8)',180000,'👕',{stock:4}),
+  P('shop','dong-phuc','Quần đồng phục (size 8)',160000,'👖'),
+  P('shop','tui','Túi vải xanh 45×40×15',9000,'👜',{sku:'SS65'}),
+  P('shop','tui','Túi vải xanh 32×35×10',8500,'🛍️',{sku:'SS64'}),
+  P('shop','khac','Bộ 4 sản phẩm Eke',10000,'📐',{sku:'HHSSBT01'}),
+];
+const BLOCK_NAME = {soda:'Nước ngọt có ga', snack:'Đồ ăn vặt', fried:'Đồ chiên rán'};
+const PEOPLE = [
+  {id:1,name:'Mai Văn Nam',type:'HS',cls:'Lớp 4A2',code:'ED0127390945',balance:235000,limit:100000,spent:38000,alg:['Đậu phộng'],block:['soda'],color:'#f08c00',wallets:{an:150000,vat:85000}},
+  {id:2,name:'Trần Bảo Ngọc',type:'HS',cls:'Lớp 2B1',code:'ED0127391102',balance:48000,limit:50000,spent:20000,alg:['Sữa'],block:[],color:'#e64980'},
+  {id:3,name:'Lê Minh Khang',type:'HS',cls:'Lớp 5A1',code:'ED0127388710',balance:520000,limit:150000,spent:0,alg:[],block:['soda','fried'],color:'#1c7ed6'},
+  {id:4,name:'Phạm Gia Hân',type:'HS',cls:'Lớp 3C2',code:'ED0127392235',balance:12000,limit:80000,spent:0,alg:[],block:[],color:'#37b24d',lowBalance:true},
+  {id:5,name:'Cô Đỗ Thu Hà',type:'GV',cls:'GV Tiếng Anh',code:'NV00231',balance:0,limit:0,spent:0,alg:[],block:[],color:'#7048e8',debt:320000,debtLimit:2000000},
+  {id:6,name:'Thầy Vũ Quốc Bảo',type:'GV',cls:'GV Toán',code:'NV00187',balance:0,limit:0,spent:0,alg:[],block:[],color:'#0b7285',debt:85000,debtLimit:2000000},
+  {id:7,name:'Hoàng Văn Tùng',type:'NV',cls:'Bảo vệ',code:'NV00412',balance:0,limit:0,spent:0,alg:[],block:[],color:'#5c940d',debt:0,debtLimit:1000000},
+];
+const PREORDERS = [
+  {code:'PO-1029',who:1,slot:'09:30',status:'ready',items:['1 × Bánh mì trứng xúc xích','1 × Nước cam ép'],paid:true},
+  {code:'PO-1030',who:3,slot:'09:30',status:'prep',items:['1 × Combo sáng: Bánh mì + Sữa'],paid:true},
+  {code:'PO-1031',who:2,slot:'10:15',status:'prep',items:['2 × Hộp dưa hấu cắt sẵn'],paid:true},
+  {code:'PO-1032',who:5,slot:'10:15',status:'new',items:['1 × Cà phê sữa đá','1 × Croissant bơ'],paid:false},
+];
+
+/* ======================= STATE ======================= */
+const S = {
+  shop:'canteen', cat:'all', chip:'all', q:'', safe:false,
+  orders:[{id:1, cust:null, items:[], note:'', disc:0}], active:0, nextId:2,
+  pay:null,
+};
+const order = () => S.orders[S.active];
+const person = id => PEOPLE.find(p=>p.id===id);
+const prod = id => PRODUCTS.find(p=>p.id===id);
+
+/* ======================= HELPERS ======================= */
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const initials = n => n.replace(/^(Cô|Thầy)\s+/,'').split(' ').slice(-2).map(w=>w[0]).join('').toUpperCase();
+function toast(msg, kind=''){
+  const t=document.createElement('div'); t.className='toast '+kind; t.innerHTML=msg;
+  $('#toasts').appendChild(t); setTimeout(()=>{t.style.opacity='0';t.style.transition='opacity .3s'},2400); setTimeout(()=>t.remove(),2800);
+}
+function issues(p, c){
+  const r=[];
+  if(!c) return r;
+  const hit = p.alg.filter(a=>c.alg.includes(a));
+  if(hit.length) r.push({k:'danger',t:'Dị ứng: '+hit.join(', ')});
+  if(p.block && c.block.includes(p.block)) r.push({k:'attention',t:'Phụ huynh chặn: '+BLOCK_NAME[p.block]});
+  return r;
+}
+function totals(){
+  const o=order();
+  const sub=o.items.reduce((s,l)=>s+prod(l.pid).price*l.qty,0);
+  const combo=o.items.reduce((s,l)=>{const p=prod(l.pid);const m=p.tags.find(t=>/^-\d+k$/.test(t));return s+(m?parseInt(m.slice(1))*1000*l.qty:0)},0);
+  const disc=Math.min(o.disc, sub);
+  const total=Math.max(0, sub-disc);
+  const qty=o.items.reduce((s,l)=>s+l.qty,0);
+  return {sub,disc,total,qty,combo};
+}
+
+/* ======================= RENDER: HEADER ======================= */
+function renderShops(){
+  $('#shopSeg').innerHTML = SHOPS.map(s=>`<button class="${s.id===S.shop?'active':''}" data-shop="${s.id}"><span class="dot"></span>${s.name}</button>`).join('');
+}
+function renderTabs(){
+  $('#orderTabs').innerHTML = S.orders.map((o,i)=>{
+    const q=o.items.reduce((s,l)=>s+l.qty,0);
+    const label = o.cust ? person(o.cust).name.split(' ').slice(-1)[0] : 'Đơn '+o.id;
+    return `<button class="order-tab ${i===S.active?'active':''}" data-tab="${i}">${esc(label)}${q?`<span class="count">${q}</span>`:''}<span class="x" data-closetab="${i}">✕</span></button>`;
+  }).join('') + `<button class="btn invisible icon" id="newTab" title="Đơn mới (F1)"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>`;
+}
+const COLORS=['#1f6feb','#de3f0f','#1a7f37','#8250df','#0e7490'];
+function renderColors(){
+  const cur=getComputedStyle(document.documentElement).getPropertyValue('--primary').trim();
+  $('#colors').innerHTML = COLORS.map(c=>`<button style="background:${c}" class="${c===cur?'on':''}" data-color="${c}"></button>`).join('');
+}
+
+/* ======================= RENDER: CATALOG ======================= */
+function visibleProducts(){
+  const c = order().cust ? person(order().cust) : null;
+  return PRODUCTS.filter(p=>p.shop===S.shop)
+    .filter(p=>S.cat==='all'||p.cat===S.cat)
+    .filter(p=>S.chip==='all'||(S.chip==='hot'&&p.tags.includes('Bán chạy'))||(S.chip==='healthy'&&p.tags.includes('Healthy'))||(S.chip==='combo'&&p.tags.includes('Combo'))||(S.chip==='stock'&&p.stock>0))
+    .filter(p=>!S.q || (p.name+' '+p.sku).toLowerCase().includes(S.q.toLowerCase()))
+    .filter(p=>!S.safe || !c || issues(p,c).length===0);
+}
+function renderRail(){
+  const cats=CATS[S.shop];
+  $('#rail').innerHTML = cats.map(c=>{
+    const n=PRODUCTS.filter(p=>p.shop===S.shop&&(c.id==='all'||p.cat===c.id)).length;
+    return `<button class="cat ${c.id===S.cat?'active':''}" data-cat="${c.id}"><span class="em">${c.em}</span>${c.name}<span class="n">${n} món</span></button>`;
+  }).join('');
+}
+function renderChips(){
+  const chips=[['all','Tất cả'],['hot','🔥 Bán chạy'],['healthy','🥗 Healthy'],['combo','🎁 Combo'],['stock','Còn hàng']];
+  $('#chips').innerHTML = chips.map(([id,n])=>`<button class="chip ${S.chip===id?'active':''}" data-chip="${id}">${n}</button>`).join('');
+}
+function renderGrid(){
+  const list=visibleProducts();
+  const c = order().cust ? person(order().cust) : null;
+  const cat=CATS[S.shop].find(x=>x.id===S.cat);
+  $('#catTitle').textContent = S.q ? `Kết quả cho “${S.q}”` : cat.name;
+  $('#catCount').textContent = list.length+' món';
+  $('#safeFilter').classList.toggle('primary', S.safe);
+  if(!list.length){ $('#grid').innerHTML = `<div class="empty" style="grid-column:1/-1;height:300px"><div class="em">🔍</div><b>Không tìm thấy món phù hợp</b><span>Thử từ khoá khác hoặc bỏ bộ lọc</span></div>`; return; }
+  $('#grid').innerHTML = list.map(p=>{
+    const inCart = order().items.find(l=>l.pid===p.id);
+    const out = p.stock===0;
+    const iss = issues(p,c);
+    const tl = [
+      ...p.tags.map(t=>`<span class="tag sm ${t==='Bán chạy'?'attention':t==='Healthy'?'success':t==='Combo'||/^-/.test(t)?'done':'accent'}">${t}</span>`),
+      ...iss.map(i=>`<span class="tag sm ${i.k}">${i.k==='danger'?'⚠ Dị ứng':'⛔ Bị chặn'}</span>`)
+    ].join('');
+    return `<button class="pcard ${inCart?'in-cart':''} ${out?'out':''}" data-add="${p.id}" ${out?'aria-disabled="true"':''}>
+      ${inCart?`<span class="qty-badge">${inCart.qty}</span>`:''}
+      <div class="pimg" style="background:${p.bg}">${p.em}
+        <div class="tl">${tl}</div>
+        ${p.alg.length?`<div class="alg">${p.alg.slice(0,2).map(a=>`<span>${a}</span>`).join('')}</div>`:''}
+      </div>
+      <div class="pname">${esc(p.name)}</div>
+      <div class="psku">${p.sku}</div>
+      <div class="pmeta"><span class="pprice num">${fmt(p.price)}</span>
+        <span class="pstock ${p.stock>0&&p.stock<=5?'low':''}">${out?'Hết hàng':p.stock<=5?'Còn '+p.stock:'Kho '+p.stock}</span></div>
+    </button>`;
+  }).join('');
+}
+
+/* ======================= RENDER: CART ======================= */
+function renderCust(){
+  const o=order(); const el=$('#cust');
+  if(!o.cust){
+    el.innerHTML = `<button class="identify" id="openId"><span class="ring"><svg class="ic" viewBox="0 0 24 24" style="width:22px;height:22px"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/></svg></span>
+      <span style="flex:1"><b>Quẹt thẻ / Quét QR học sinh</b><small>Hoặc tìm theo tên, lớp, mã HS</small></span><span class="kbd">F2</span></button>
+      <div class="cust-row"><button class="btn sm" id="guestBtn">👤 Khách lẻ</button><button class="btn sm" id="teacherBtn">🧑‍🏫 Giáo viên / NV</button></div>`;
+    return;
+  }
+  const c=person(o.cust); const t=totals();
+  const isStudent=c.type==='HS';
+  const typeTag = isStudent?'<span class="tag accent sm">Học sinh</span>':`<span class="tag done sm">${c.type==='GV'?'Giáo viên':'Nhân viên'}</span>`;
+  let wallet='';
+  if(isStudent){
+    const left=c.limit-c.spent; const after=left-t.total;
+    const wSpent=c.spent/c.limit*100, wPend=Math.min(t.total,Math.max(left,0))/c.limit*100, wOver=after<0;
+    wallet = `<div class="wallet">
+      <div class="wbox"><small>Tiền trả trước</small><b class="num" style="color:${c.balance<t.total?'var(--app-danger-fg)':''}">${fmt(c.balance)}</b>
+        ${c.wallets?`<div style="font-size:11px;color:var(--fgColor-muted);margin-top:2px">Ăn trưa ${fmt(c.wallets.an)} · Tiêu vặt ${fmt(c.wallets.vat)}</div>`:''}</div>
+      <div class="wbox"><small>Hạn mức hôm nay</small><b class="num">${fmt(Math.max(left,0))}</b><span class="muted" style="font-size:11px"> / ${fmt(c.limit)}</span>
+        <div class="bar"><i style="width:${wSpent}%"></i><i class="${wOver?'over':'pending'}" style="width:${wOver?100-wSpent:wPend}%"></i></div></div>
+    </div>`;
+  } else {
+    wallet = `<div class="wallet"><div class="wbox"><small>Công nợ tháng 12</small><b class="num">${fmt(c.debt)}</b></div>
+      <div class="wbox"><small>Hạn mức ghi nợ</small><b class="num">${fmt(c.debtLimit)}</b><div class="bar"><i class="pending" style="width:${c.debt/c.debtLimit*100}%"></i></div></div></div>`;
+  }
+  const al=[];
+  if(c.alg.length) al.push(`<div class="alert danger"><svg class="ic" viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg><span><b>Dị ứng:</b> ${c.alg.join(', ')}</span></div>`);
+  if(c.block.length) al.push(`<div class="alert attention"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m5.7 5.7 12.6 12.6"/></svg><span><b>Phụ huynh chặn:</b> ${c.block.map(b=>BLOCK_NAME[b]).join(', ')}</span></div>`);
+  if(c.lowBalance) al.push(`<div class="alert accent"><svg class="ic" viewBox="0 0 24 24"><path d="M12 8v4l3 2"/><circle cx="12" cy="12" r="9"/></svg><span>Số dư thấp – đã gửi nhắc nạp tiền cho phụ huynh</span></div>`);
+  el.innerHTML = `<div class="cust-card"><div class="avatar" style="background:${c.color}">${initials(c.name)}</div>
+      <div class="info"><div class="name">${esc(c.name)} ${typeTag}</div><div class="sub">${c.cls} · ${c.code}</div></div>
+      <button class="btn invisible icon" id="rmCust" title="Đổi người mua"><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    ${wallet}${al.length?`<div class="alerts">${al.join('')}</div>`:''}`;
+}
+function renderLines(){
+  const o=order(); const c=o.cust?person(o.cust):null;
+  const t=totals();
+  $('#linesTitle').innerHTML = `Giỏ hàng <span class="muted" style="font-weight:400">· ${t.qty} món</span>`;
+  $('#clearCart').style.visibility = o.items.length?'visible':'hidden';
+  if(!o.items.length){
+    $('#lines').innerHTML = `<div class="empty"><div class="em">🛒</div><b style="color:var(--fgColor-default)">Chưa có món nào</b><span>Chạm vào món bên trái hoặc quét mã vạch để thêm</span></div>`;
+    return;
+  }
+  $('#lines').innerHTML = o.items.map(l=>{
+    const p=prod(l.pid); const iss=issues(p,c);
+    const flag = iss.find(i=>i.k==='danger')?'flag-danger':iss.length?'flag-attention':'';
+    return `<div class="line ${flag}">
+      <div><div class="ln"><span>${p.em}</span><span class="t">${esc(p.name)}</span></div><div class="lp num">${fmt(p.price)}${l.note?` · <i>${esc(l.note)}</i>`:''}</div></div>
+      <div class="right"><span class="lt num">${fmt(p.price*l.qty)}</span>
+        <div class="stepper"><button data-dec="${p.id}">−</button><span class="num">${l.qty}</span><button data-inc="${p.id}">+</button></div></div>
+      ${iss.map(i=>`<div class="warn ${i.k}">${i.k==='danger'?'⚠':'⛔'} ${i.t}</div>`).join('')}
+    </div>`;
+  }).join('');
+}
+function renderSum(){
+  const o=order(); const t=totals(); const c=o.cust?person(o.cust):null;
+  $('#sum').innerHTML = `
+    <div class="r"><span>Tạm tính (${t.qty} món)</span><span class="num">${fmt(t.sub)}</span></div>
+    ${t.combo?`<div class="r"><span>Đã gồm ưu đãi combo</span><span class="num" style="color:var(--app-success-fg)">−${fmt(t.combo)}</span></div>`:''}
+    ${t.disc?`<div class="r"><span>Giảm giá</span><span class="num" style="color:var(--app-success-fg)">−${fmt(t.disc)}</span></div>`:''}
+    <div class="r total"><span>Khách cần trả</span><b class="num">${fmt(t.total)}</b></div>`;
+  let after='';
+  const blocked = c && o.items.some(l=>issues(prod(l.pid),c).length);
+  if(c && c.type==='HS' && t.total>0){
+    const left=c.limit-c.spent;
+    if(blocked) after=`<div class="after" style="background:var(--app-danger-subtle);color:var(--app-danger-fg)">⚠ Giỏ có món không phù hợp với học sinh – kiểm tra trước khi thanh toán</div>`;
+    else if(t.total>c.balance) after=`<div class="after" style="background:var(--app-danger-subtle);color:var(--app-danger-fg)">Số dư trả trước không đủ – thiếu <b class="num">&nbsp;${fmt(t.total-c.balance)}</b>. Có thể trả phần thiếu bằng tiền mặt/QR.</div>`;
+    else if(t.total>left) after=`<div class="after" style="background:var(--app-attention-subtle);color:var(--app-attention-fg)">Vượt hạn mức ngày <b class="num">&nbsp;${fmt(t.total-left)}</b> – cần phụ huynh duyệt hoặc trả phần vượt bằng tiền mặt.</div>`;
+    else after=`<div class="after" style="background:var(--app-success-subtle);color:var(--app-success-fg)">✓ Sau thanh toán: số dư còn <b class="num">&nbsp;${fmt(c.balance-t.total)}</b>&nbsp;· hạn mức còn <b class="num">&nbsp;${fmt(left-t.total)}</b></div>`;
+  }
+  $('#after').innerHTML=after;
+  $('#payAmt').textContent=fmt(t.total);
+  $('#payBtn').disabled = !o.items.length;
+}
+function render(){
+  renderShops(); renderTabs(); renderRail(); renderChips(); renderGrid(); renderCust(); renderLines(); renderSum();
+}
+
+/* ======================= ACTIONS ======================= */
+function addItem(id){
+  const p=prod(id); if(p.stock===0){toast('Món này đã hết hàng','danger');return;}
+  const o=order(); const c=o.cust?person(o.cust):null;
+  const iss=issues(p,c);
+  if(iss.length) toast(`${iss[0].k==='danger'?'⚠':'⛔'} ${esc(c.name.split(' ').slice(-1))}: ${iss[0].t}`, iss[0].k);
+  const l=o.items.find(x=>x.pid===id);
+  if(l){ if(l.qty>=p.stock){toast('Vượt số lượng tồn kho ('+p.stock+')','attention');return;} l.qty++; }
+  else o.items.push({pid:id,qty:1});
+  render();
+}
+function changeQty(id,d){
+  const o=order(); const l=o.items.find(x=>x.pid===id); if(!l) return;
+  l.qty+=d; if(l.qty<=0) o.items=o.items.filter(x=>x!==l);
+  render();
+}
+function setCust(id){ order().cust=id; closeModal('#idModal'); render(); const c=person(id); toast(`Đã nhận diện: <b>${esc(c.name)}</b> · ${c.cls}`,'success'); }
+
+/* ======================= MODALS ======================= */
+function openModal(sel){ $(sel).classList.add('open'); }
+function closeModal(sel){ $(sel).classList.remove('open'); }
+function renderPeople(filter='',onlyStaff=false){
+  const q=filter.toLowerCase();
+  const list=PEOPLE.filter(p=>(!onlyStaff||p.type!=='HS')&&(p.name+' '+p.cls+' '+p.code).toLowerCase().includes(q));
+  $('#plist').innerHTML = list.map(p=>`<button class="prow" data-person="${p.id}">
+    <div class="avatar" style="background:${p.color}">${initials(p.name)}</div>
+    <div class="pi"><b>${esc(p.name)} ${p.type==='HS'?'<span class="tag accent sm">HS</span>':`<span class="tag done sm">${p.type}</span>`}${p.alg.length?'<span class="tag danger sm">Dị ứng</span>':''}</b><small>${p.cls} · ${p.code}</small></div>
+    <div class="bal">${p.type==='HS'?`Số dư<b class="num">${fmt(p.balance)}</b>`:`Công nợ<b class="num">${fmt(p.debt)}</b>`}</div></button>`).join('') || `<div class="empty" style="height:200px"><div class="em">🙈</div>Không tìm thấy</div>`;
+}
+function openIdentify(onlyStaff=false){ $('#pSearch').value=''; renderPeople('',onlyStaff); openModal('#idModal'); setTimeout(()=>$('#pSearch').focus(),50); }
+
+/* ---- Payment ---- */
+const METHODS = [
+  {id:'wallet',name:'Tiền trả trước',em:'💳',bg:'#e8f4ff'},
+  {id:'cash',name:'Tiền mặt',em:'💵',bg:'#eafaf0'},
+  {id:'qr',name:'Chuyển khoản QR',em:'📱',bg:'#fdf0ff'},
+  {id:'card',name:'Thẻ ngân hàng',em:'💳',bg:'#fff8d6'},
+  {id:'debt',name:'Ghi nợ cuối tháng',em:'🧾',bg:'#fff1e6'},
+];
+function openPay(){
+  const o=order(); if(!o.items.length) return;
+  const c=o.cust?person(o.cust):null;
+  if(c && o.items.some(l=>issues(prod(l.pid),c).find(i=>i.k==='danger'))){
+    if(!confirm('Giỏ hàng có món học sinh bị DỊ ỨNG. Vẫn tiếp tục thanh toán?')) return;
+  }
+  const def = c?.type==='HS'?'wallet':(c?'debt':'cash');
+  S.pay={method:def,paid:[],cash:'',done:false,qrWaiting:false};
+  renderPay(); openModal('#payModal');
+}
+const paidSum=()=>S.pay.paid.reduce((s,p)=>s+p.amount,0);
+function methodAvail(m,c){
+  if(m.id==='wallet') return c?.type==='HS';
+  if(m.id==='debt') return c && c.type!=='HS';
+  return true;
+}
+function renderPay(){
+  const o=order(); const c=o.cust?person(o.cust):null; const t=totals();
+  const remain=Math.max(0,t.total-paidSum());
+  if(S.pay.done) return renderSuccess();
+  $('#payTitle').innerHTML = `Thanh toán · <span class="muted" style="font-weight:400">${c?esc(c.name):'Khách lẻ'}</span>`;
+  const methods = METHODS.map(m=>{
+    const av=methodAvail(m,c);
+    let sub = '';
+    if(m.id==='wallet') sub = c?.type==='HS'?'Số dư '+fmt(c.balance):'Cần nhận diện HS';
+    else if(m.id==='debt') sub = c&&c.type!=='HS'?'Trừ lương tháng 12':'Chỉ GV / NV';
+    else if(m.id==='cash') sub='Tính tiền thừa tự động';
+    else if(m.id==='qr') sub='VietQR · tự xác nhận';
+    else sub='Máy POS ngân hàng';
+    return `<button class="method ${S.pay.method===m.id?'active':''}" data-method="${m.id}" ${av?'':'disabled'}><span class="mi" style="background:${m.bg}">${m.em}</span><span><b>${m.name}</b><small>${sub}</small></span></button>`;
+  }).join('');
+  $('#payBody').innerHTML = `<div class="payg">
+    <div class="methods"><div class="muted" style="font-size:var(--fs-0);font-weight:var(--fw-bold);margin-bottom:2px">PHƯƠNG THỨC</div>${methods}
+      <div class="alert accent" style="margin-top:auto"><span>💡 Có thể kết hợp nhiều phương thức, ví dụ <b>Trả trước + Tiền mặt</b>.</span></div></div>
+    <div class="pane">${paneHtml(c,t,remain)}</div>
+    <div class="summary">
+      <div class="muted" style="font-size:var(--fs-0);font-weight:var(--fw-bold)">ĐƠN HÀNG</div>
+      <div style="display:flex;flex-direction:column;gap:6px;max-height:180px;overflow:auto">${o.items.map(l=>{const p=prod(l.pid);return `<div class="r" style="font-size:var(--fs-0)"><span>${l.qty} × ${esc(p.name)}</span><span class="num">${fmt(p.price*l.qty)}</span></div>`}).join('')}</div>
+      <div class="r" style="border-top:1px solid var(--borderColor-default);padding-top:8px"><b>Tổng cộng</b><b class="num">${fmt(t.total)}</b></div>
+      ${S.pay.paid.map((p,i)=>`<div class="paid-item">✓ <span>${METHODS.find(m=>m.id===p.method).name}</span><b class="num">${fmt(p.amount)}</b><button data-unpay="${i}" title="Bỏ">✕</button></div>`).join('')}
+      <div class="remain ${remain===0?'done':''}"><small>${remain===0?'Đã đủ tiền':'Còn phải thu'}</small><b class="num">${fmt(remain)}</b></div>
+    </div></div>`;
+  $('#payFoot').innerHTML = `<span class="muted" style="margin-right:auto;font-size:var(--fs-0)">Biên lai sẽ gửi tới app phụ huynh ngay khi hoàn tất</span>
+    <button class="btn" data-close>Quay lại</button>
+    <button class="btn primary lg" id="finishPay" ${remain>0?'disabled':''}>Hoàn tất <span class="kbd on-emph">Enter</span></button>`;
+}
+function paneHtml(c,t,remain){
+  const m=S.pay.method;
+  if(remain===0) return `<div class="empty"><div class="em">✅</div><b style="color:var(--fgColor-default);font-size:var(--fs-2)">Đã thu đủ ${fmt(t.total)}</b><span>Bấm <b>Hoàn tất</b> để in biên lai và gửi thông báo</span></div>`;
+  if(m==='wallet'){
+    const left=c.limit-c.spent;
+    const can=Math.min(remain,c.balance,Math.max(left,0));
+    const short = remain-can;
+    let warn='';
+    if(c.balance<remain) warn=`<div class="alert danger"><span><b>Số dư không đủ.</b> Có thể trừ tiền trả trước <b class="num">${fmt(can)}</b>, phần còn lại <b class="num">${fmt(short)}</b> thu bằng tiền mặt / QR.</span></div>`;
+    else if(left<remain) warn=`<div class="alert attention"><span><b>Vượt hạn mức ngày ${fmt(remain-Math.max(left,0))}.</b> Chọn: trừ tiền trả trước trong hạn mức + thu phần vượt bằng phương thức khác, hoặc gửi yêu cầu phụ huynh duyệt.</span></div>`;
+    return `<h4>Trừ tiền trả trước</h4>
+      <div class="compare"><div><small>Số dư hiện tại</small><b class="num">${fmt(c.balance)}</b></div><div class="muted">→</div><div><small>Sau khi trừ</small><b class="num" style="color:var(--app-success-fg)">${fmt(c.balance-can)}</b></div></div>
+      <div class="r" style="display:flex;justify-content:space-between"><span class="muted">Hạn mức hôm nay còn</span><b class="num">${fmt(Math.max(left,0))} / ${fmt(c.limit)}</b></div>
+      ${warn}
+      <div style="display:flex;gap:8px;margin-top:auto">
+        <button class="btn primary lg" style="flex:1" data-apply="wallet" data-amt="${can}" ${can<=0?'disabled':''}>Trừ trả trước ${fmt(can)}</button>
+        ${short>0&&left<remain&&c.balance>=remain?`<button class="btn lg" id="askParent">📲 Xin PH duyệt</button>`:''}
+      </div>`;
+  }
+  if(m==='cash'){
+    const v=parseInt(S.pay.cash||'0');
+    const sugg=[remain, ...[10000,20000,50000,100000,200000,500000].filter(x=>x>remain)].slice(0,4);
+    const change=v-remain;
+    return `<h4>Khách đưa tiền mặt</h4>
+      <div class="cash-input num">${v?v.toLocaleString('vi-VN'):'<span style="margin:0;color:var(--fgColor-muted);font-weight:400">0</span>'}<span>đ</span></div>
+      <div class="suggest">${sugg.map(s=>`<button class="btn" data-cashset="${s}">${s===remain?'Đúng tiền':fmt(s)}</button>`).join('')}</div>
+      <div class="keypad">${['1','2','3','4','5','6','7','8','9','000','0','⌫'].map(k=>`<button class="btn" data-key="${k}">${k}</button>`).join('')}</div>
+      <div style="display:flex;align-items:center;gap:12px">
+        <div style="flex:1">${v>=remain?`<span class="muted">Tiền thừa trả khách</span><div class="bigamt num" style="color:var(--app-success-fg);font-size:var(--fs-3)">${fmt(change)}</div>`:v>0?`<span class="muted">Thu một phần – còn thiếu</span><div class="bigamt num" style="color:var(--app-attention-fg);font-size:var(--fs-3)">${fmt(remain-v)}</div>`:''}</div>
+        <button class="btn primary lg" data-apply="cash" data-amt="${Math.min(v,remain)}" data-given="${v}" ${v<=0?'disabled':''}>Xác nhận thu</button>
+      </div>`;
+  }
+  if(m==='qr'){
+    return `<h4>Quét mã để chuyển khoản</h4>
+      <div class="qrbox">${qrSvg()}
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <div><span class="muted">Số tiền</span><div class="bigamt num">${fmt(remain)}</div></div>
+          <div class="muted" style="font-size:var(--fs-0)">Nội dung: <b style="color:var(--fgColor-default)">EDPOS ${order().id}${Date.now().toString().slice(-4)}</b><br>Ngân hàng nhận: tài khoản thu của nhà trường</div>
+          <div class="alert accent"><span class="spinner"></span><span>Đang chờ ngân hàng xác nhận… (tự động)</span></div>
+          <span class="tag sm">Mã QR minh hoạ</span>
+        </div></div>
+      <button class="btn primary lg" style="margin-top:auto" data-apply="qr" data-amt="${remain}">Giả lập: đã nhận tiền</button>`;
+  }
+  if(m==='card'){
+    return `<h4>Thanh toán bằng thẻ</h4><div class="empty"><div class="em">💳</div><b style="color:var(--fgColor-default)">Đã gửi ${fmt(remain)} sang máy POS ngân hàng</b><span>Mời khách chạm / cắm thẻ vào máy POS</span></div>
+      <button class="btn primary lg" data-apply="card" data-amt="${remain}">Giả lập: thẻ đã duyệt</button>`;
+  }
+  if(m==='debt'){
+    const room=c.debtLimit-c.debt;
+    return `<h4>Ghi nợ – trừ lương cuối tháng</h4>
+      <div class="compare"><div><small>Công nợ hiện tại</small><b class="num">${fmt(c.debt)}</b></div><div class="muted">→</div><div><small>Sau đơn này</small><b class="num">${fmt(c.debt+remain)}</b></div></div>
+      <div class="muted">Hạn mức ghi nợ còn lại: <b class="num" style="color:var(--fgColor-default)">${fmt(room)}</b> · Chốt công nợ ngày 25 hằng tháng</div>
+      <button class="btn primary lg" style="margin-top:auto" data-apply="debt" data-amt="${Math.min(remain,room)}">Ghi nợ ${fmt(Math.min(remain,room))}</button>`;
+  }
+  return '';
+}
+function qrSvg(){
+  const n=25, s=[]; let seed=order().id*9301+totals().total;
+  const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
+  const finder=(x,y)=>`<rect x="${x}" y="${y}" width="7" height="7" fill="#1f2328"/><rect x="${x+1}" y="${y+1}" width="5" height="5" fill="#fff"/><rect x="${x+2}" y="${y+2}" width="3" height="3" fill="#1f2328"/>`;
+  for(let y=0;y<n;y++)for(let x=0;x<n;x++){
+    const inF=(x<8&&y<8)||(x>n-9&&y<8)||(x<8&&y>n-9); if(inF) continue;
+    if(rnd()>.52) s.push(`<rect x="${x}" y="${y}" width="1" height="1"/>`);
+  }
+  return `<svg class="qr" viewBox="-1 -1 ${n+2} ${n+2}" shape-rendering="crispEdges"><g fill="#1f2328">${s.join('')}</g>${finder(0,0)}${finder(n-7,0)}${finder(0,n-7)}<rect x="10" y="10" width="5" height="5" rx="1" fill="#fff"/><text x="12.5" y="13.6" font-size="3" text-anchor="middle" fill="var(--brand-primary)" font-weight="800">E</text></svg>`;
+}
+function applyPay(method,amt,given){
+  if(amt<=0) return;
+  S.pay.paid.push({method,amount:amt,given});
+  S.pay.cash='';
+  const t=totals();
+  const remain=t.total-paidSum();
+  if(remain>0){ // gợi ý phương thức kế tiếp
+    S.pay.method = 'cash';
+    toast(`Đã thu ${fmt(amt)} – còn ${fmt(remain)}`,'');
+  }
+  renderPay();
+}
+function finishPay(){
+  const t=totals(); if(t.total-paidSum()>0) return;
+  const o=order(); const c=o.cust?person(o.cust):null;
+  S.pay.paid.forEach(p=>{
+    if(p.method==='wallet'&&c){c.balance-=p.amount;c.spent+=p.amount;}
+    if(p.method==='debt'&&c){c.debt+=p.amount;}
+  });
+  o.items.forEach(l=>{const p=prod(l.pid);p.stock=Math.max(0,p.stock-l.qty)});
+  S.pay.done=true; S.pay.receipt={total:t.total,qty:t.qty,code:'HD'+String(Date.now()).slice(-6),cust:c,paid:[...S.pay.paid]};
+  renderPay();
+}
+function renderSuccess(){
+  const r=S.pay.receipt; const c=r.cust;
+  const cashGiven=r.paid.find(p=>p.method==='cash'&&p.given>p.amount);
+  $('#payTitle').textContent='Thanh toán thành công';
+  $('#payBody').innerHTML=`<div class="success">
+    <div class="check"><svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+    <div class="bigamt num">${fmt(r.total)}</div>
+    <div class="muted">${r.code} · ${r.qty} món · ${new Date().toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'})}${c?' · '+esc(c.name):''}</div>
+    ${cashGiven?`<div class="alert success" style="font-size:var(--fs-2)"><span>Trả lại khách <b class="num">${fmt(cashGiven.given-cashGiven.amount)}</b></span></div>`:''}
+    <div class="receipt">${r.paid.map(p=>`<div class="r"><span>${METHODS.find(m=>m.id===p.method).em} ${METHODS.find(m=>m.id===p.method).name}</span><b class="num">${fmt(p.amount)}</b></div>`).join('')}
+      ${c&&c.type==='HS'?`<div class="r muted" style="border-top:1px dashed var(--borderColor-default);padding-top:6px"><span>Số dư trả trước còn lại</span><span class="num">${fmt(c.balance)}</span></div><div class="r muted"><span>Hạn mức hôm nay còn</span><span class="num">${fmt(Math.max(0,c.limit-c.spent))}</span></div>`:''}
+    </div>
+    ${c?`<div class="alert accent"><span>📲 Đã gửi biên lai & thông báo tới app ${c.type==='HS'?'phụ huynh':'của '+esc(c.name)}</span></div>`:''}
+  </div>`;
+  $('#payFoot').innerHTML=`<button class="btn" style="margin-right:auto">🧾 Xuất HĐ điện tử</button><button class="btn">🖨️ In biên lai</button><button class="btn primary lg" id="newOrder">Đơn mới <span class="kbd on-emph">Enter</span></button>`;
+}
+function newOrderAfterPay(){
+  closeModal('#payModal');
+  const o=order(); o.items=[]; o.cust=null; o.disc=0; o.note='';
+  if(S.orders.length>1){ S.orders.splice(S.active,1); S.active=Math.max(0,S.active-1); }
+  S.pay=null; render(); $('#search').focus();
+}
+
+/* ---- Pre-order drawer ---- */
+function renderPreorders(){
+  const st={new:['Mới','accent'],prep:['Đang chuẩn bị','attention'],ready:['Sẵn sàng','success'],done:['Đã giao','done']};
+  $('#preorders').innerHTML = `<div class="alert accent"><span>Đơn học sinh / phụ huynh đặt trên app Edison. Chuẩn bị sẵn theo khung giờ ra chơi để giảm hàng đợi.</span></div>` +
+    PREORDERS.map((p,i)=>{const c=person(p.who);return `<div class="porder" style="${p.status==='done'?'opacity:.55':''}">
+      <div class="top"><div class="avatar" style="background:${c.color};width:32px;height:32px;border-radius:10px;font-size:12px">${initials(c.name)}</div>
+        <div><b>${esc(c.name)}</b><div class="muted" style="font-size:11px">${p.code} · ${c.cls}</div></div>
+        <span class="slot">🕘 ${p.slot}</span></div>
+      <ul>${p.items.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+      <div style="display:flex;gap:6px;align-items:center"><span class="tag sm ${st[p.status][1]}">${st[p.status][0]}</span>${p.paid?'<span class="tag sm success">Đã thanh toán</span>':'<span class="tag sm attention">Chưa thanh toán</span>'}
+        <span style="margin-left:auto"></span>
+        ${p.status==='new'?`<button class="btn sm" data-po="${i}" data-to="prep">Nhận đơn</button>`:''}
+        ${p.status==='prep'?`<button class="btn sm" data-po="${i}" data-to="ready">Đã xong</button>`:''}
+        ${p.status==='ready'?`<button class="btn sm primary" data-po="${i}" data-to="done">Giao cho HS</button>`:''}
+      </div></div>`}).join('');
+  $('#preorderBadge').textContent = PREORDERS.filter(p=>p.status!=='done').length;
+  $('#preorderBadge').style.display = PREORDERS.some(p=>p.status!=='done')?'grid':'none';
+}
+function toggleDrawer(on){ $('#drawer').classList.toggle('open',on); $('#dscrim').classList.toggle('open',on); if(on) renderPreorders(); }
+
+/* ======================= EVENTS ======================= */
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-shop],[data-cat],[data-chip],[data-add],[data-inc],[data-dec],[data-tab],[data-closetab],[data-person],[data-close],[data-method],[data-apply],[data-cashset],[data-key],[data-unpay],[data-po],[data-color],#newTab,#openId,#guestBtn,#teacherBtn,#rmCust,#simTap,#payBtn,#finishPay,#newOrder,#clearCart,#safeFilter,#preorderBtn,#closeDrawer,#dscrim,#askParent,#discBtn,#noteBtn,#holdBtn');
+  if(!t) return;
+  const d=t.dataset;
+  if(d.closetab!==undefined){ e.stopPropagation();
+    const i=+d.closetab; if(S.orders.length===1){S.orders[0]={id:S.nextId++,cust:null,items:[],disc:0,note:''};}
+    else{S.orders.splice(i,1); if(S.active>=S.orders.length) S.active=S.orders.length-1;}
+    render(); return; }
+  if(d.shop){S.shop=d.shop;S.cat='all';render();return;}
+  if(d.cat){S.cat=d.cat;renderRail();renderGrid();return;}
+  if(d.chip){S.chip=d.chip;renderChips();renderGrid();return;}
+  if(d.add){addItem(+d.add);return;}
+  if(d.inc){addItem(+d.inc);return;}
+  if(d.dec){changeQty(+d.dec,-1);return;}
+  if(d.tab){S.active=+d.tab;render();return;}
+  if(d.person){setCust(+d.person);return;}
+  if(d.close!==undefined){t.closest('.overlay').classList.remove('open'); if(S.pay?.done) newOrderAfterPay(); return;}
+  if(d.method){S.pay.method=d.method;renderPay();return;}
+  if(d.apply){applyPay(d.apply,+d.amt,+(d.given||0));return;}
+  if(d.cashset){S.pay.cash=String(d.cashset);renderPay();return;}
+  if(d.key){let v=S.pay.cash; if(d.key==='⌫') v=v.slice(0,-1); else v=(v+d.key).replace(/^0+/,''); S.pay.cash=v.slice(0,9); renderPay(); return;}
+  if(d.unpay!==undefined){S.pay.paid.splice(+d.unpay,1);renderPay();return;}
+  if(d.po!==undefined){PREORDERS[+d.po].status=d.to;renderPreorders(); if(d.to==='done') toast('Đã giao đơn đặt trước · thông báo tới phụ huynh','success'); return;}
+  if(d.color){document.documentElement.style.setProperty('--primary',d.color);renderColors();return;}
+  switch(t.id){
+    case 'newTab': S.orders.push({id:S.nextId++,cust:null,items:[],disc:0,note:''}); S.active=S.orders.length-1; render(); break;
+    case 'openId': openIdentify(); break;
+    case 'teacherBtn': openIdentify(true); break;
+    case 'guestBtn': toast('Khách lẻ: thanh toán tiền mặt / QR / thẻ'); break;
+    case 'rmCust': order().cust=null; render(); break;
+    case 'simTap': setCust(1); break;
+    case 'payBtn': openPay(); break;
+    case 'finishPay': finishPay(); break;
+    case 'newOrder': newOrderAfterPay(); break;
+    case 'clearCart': order().items=[]; order().disc=0; render(); break;
+    case 'safeFilter': if(!order().cust){toast('Nhận diện học sinh trước để lọc món an toàn','attention');break;} S.safe=!S.safe; renderGrid(); break;
+    case 'preorderBtn': toggleDrawer(true); break;
+    case 'closeDrawer': case 'dscrim': toggleDrawer(false); break;
+    case 'askParent': toast('📲 Đã gửi yêu cầu duyệt tới app phụ huynh – chờ phản hồi…'); setTimeout(()=>{const c=person(order().cust); c.limit=c.spent+totals().total; toast('✓ Phụ huynh đã duyệt vượt hạn mức','success'); renderPay(); renderCust(); renderSum();},1800); break;
+    case 'discBtn': { if(!order().items.length) break; const v=prompt('Giảm giá (đồng) – cần quyền quản lý shop:', '5000'); if(v!==null){order().disc=Math.max(0,parseInt(v)||0); render();} break; }
+    case 'noteBtn': { const o=order(); if(!o.items.length) break; const l=o.items[o.items.length-1]; const v=prompt('Ghi chú cho món "'+prod(l.pid).name+'":', l.note||'Ít đá'); if(v!==null){l.note=v; render();} break; }
+    case 'holdBtn': if(!order().items.length) break; S.orders.push({id:S.nextId++,cust:null,items:[],disc:0,note:''}); S.active=S.orders.length-1; render(); toast('Đã treo đơn – mở lại ở thanh tab phía trên'); break;
+  }
+});
+$('#search').addEventListener('input',e=>{S.q=e.target.value;renderGrid();});
+$('#search').addEventListener('keydown',e=>{ // mô phỏng máy quét: Enter thêm món đầu tiên
+  if(e.key==='Enter'){const l=visibleProducts(); if(l[0]){addItem(l[0].id); e.target.value=''; S.q=''; renderGrid();}}
+});
+$('#pSearch').addEventListener('input',e=>renderPeople(e.target.value));
+document.addEventListener('keydown',e=>{
+  const payOpen=$('#payModal').classList.contains('open');
+  if(e.key==='F2'){e.preventDefault();openIdentify();}
+  else if(e.key==='F3'){e.preventDefault();$('#search').focus();}
+  else if(e.key==='F9'){e.preventDefault();openPay();}
+  else if(e.key==='F1'){e.preventDefault();$('#newTab').click();}
+  else if(e.key==='Escape'){document.querySelectorAll('.overlay.open').forEach(o=>o.classList.remove('open')); if(S.pay?.done) newOrderAfterPay(); toggleDrawer(false);}
+  else if(e.key==='Enter'&&payOpen){ if(S.pay.done) newOrderAfterPay(); else finishPay(); }
+  else if(payOpen && S.pay && !S.pay.done && S.pay.method==='cash' && /^[0-9]$/.test(e.key)){S.pay.cash=(S.pay.cash+e.key).replace(/^0+/,'').slice(0,9);renderPay();}
+  else if(payOpen && S.pay && S.pay.method==='cash' && e.key==='Backspace'){S.pay.cash=S.pay.cash.slice(0,-1);renderPay();}
+});
+
+/* ======================= INIT – đơn mẫu để xem ngay ======================= */
+S.orders[0].cust=1; S.orders[0].items=[{pid:1,qty:1},{pid:13,qty:1},{pid:8,qty:1}];
+S.orders.push({id:S.nextId++,cust:null,items:[{pid:5,qty:2},{pid:10,qty:2}],disc:0,note:''});
+renderColors(); render(); renderPreorders();
+</script>
+</body>
+</html>
