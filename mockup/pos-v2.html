@@ -837,40 +837,37 @@ svg.octicon { display: inline-block; overflow: visible; vertical-align: text-bot
   padding: 10px 14px; border-top: 1px solid var(--borderColor-default); background: var(--bgColor-muted);
 }
 
-/* FaceID Scanner Modal (Xác thực khuôn mặt khi thanh toán Tiền trả trước) */
+/* QR Verify + App Vận hành FaceID Modal */
 @keyframes faceScanLine {
   0%, 100% { top: 14%; opacity: .35; }
   50% { top: 82%; opacity: 1; }
 }
-.face-grid { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 14px; padding: 14px; align-items: center; }
-.face-frame {
-  position: relative; width: 200px; height: 210px; border-radius: 12px;
-  background: #0d1117; color: #f0f6fc; overflow: hidden;
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
-  border: 2px solid var(--borderColor-default);
+.face-grid { display: grid; grid-template-columns: 225px minmax(0, 1fr); gap: 14px; padding: 14px; align-items: stretch; }
+.qr-pos-panel {
+  border: 1px solid var(--borderColor-default); border-radius: 10px; padding: 10px;
+  background: var(--bgColor-muted); display: flex; flex-direction: column; align-items: center; gap: 7px; text-align: center;
 }
-.face-frame.is-ok { border-color: #2ea043; }
-.face-corner { position: absolute; width: 18px; height: 18px; border: 2.5px solid var(--brand-primary); }
-.face-frame.is-ok .face-corner { border-color: #3fb950; }
-.face-corner.tl { top: 10px; left: 10px; border-right: 0; border-bottom: 0; border-radius: 4px 0 0 0; }
-.face-corner.tr { top: 10px; right: 10px; border-left: 0; border-bottom: 0; border-radius: 0 4px 0 0; }
-.face-corner.bl { bottom: 10px; left: 10px; border-right: 0; border-top: 0; border-radius: 0 0 0 4px; }
-.face-corner.br { bottom: 10px; right: 10px; border-left: 0; border-top: 0; border-radius: 0 0 4px 0; }
-.face-scan-bar {
-  position: absolute; left: 14px; right: 14px; height: 2px;
-  background: linear-gradient(90deg, transparent, #58a6ff, transparent);
-  box-shadow: 0 0 10px #58a6ff; animation: faceScanLine 1.5s ease-in-out infinite;
+.qr-code-box {
+  width: 156px; height: 156px; padding: 8px; border-radius: 10px;
+  background: #ffffff; border: 1px solid var(--borderColor-default);
+  display: flex; align-items: center; justify-content: center;
 }
-.face-avatar-ring {
-  width: 78px; height: 78px; border-radius: 50%;
-  background: rgba(88, 166, 255, 0.14); border: 2px dashed rgba(88, 166, 255, 0.65);
-  display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: 700; color: #58a6ff;
+.verify-steps-list { display: flex; flex-direction: column; gap: 6px; }
+.verify-step-row {
+  display: flex; align-items: center; gap: 8px; padding: 6px 9px; border-radius: 6px;
+  border: 1px solid var(--borderColor-muted); background: var(--bgColor-default); font-size: 12px;
 }
-.face-frame.is-ok .face-avatar-ring {
-  background: rgba(63, 185, 80, 0.18); border: 2px solid #3fb950; color: #3fb950;
+.verify-step-row.is-active { border-color: var(--brand-primary); background: var(--bgColor-accent-muted); }
+.verify-step-row.is-done { border-color: var(--borderColor-success-muted); background: var(--bgColor-success-muted); }
+.verify-step-dot {
+  width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center;
+  font-size: 10.5px; font-weight: 700; flex-shrink: 0;
+  background: var(--bgColor-neutral-muted); color: var(--fgColor-muted);
 }
-@media (max-width: 544px) {
-  .face-grid { grid-template-columns: 1fr; justify-items: center; }
+.verify-step-row.is-active .verify-step-dot { background: var(--brand-primary); color: #fff; }
+.verify-step-row.is-done .verify-step-dot { background: #1a7f37; color: #fff; }
+@media (max-width: 600px) {
+  .face-grid { grid-template-columns: 1fr; }
 }
 
 .toasts { position: fixed; right: 14px; bottom: 14px; display: flex; flex-direction: column; gap: 6px; z-index: 120; pointer-events: none; }
@@ -1011,6 +1008,15 @@ svg.octicon { display: inline-block; overflow: visible; vertical-align: text-bot
               <span class="text-muted fw-semibold">Màu nhấn Primer</span>
               <div class="swatches" id="colors"></div>
             </div>
+            <div class="prc-ActionList-divider"></div>
+            <button class="prc-ActionList-item" id="prodMgmtBtn">
+              <span data-ic="package"></span>
+              <span>Quản lý &amp; Cập nhật Sản phẩm</span>
+            </button>
+            <a class="prc-ActionList-item" href="../docs/flow-requirement.html" target="_blank" style="text-decoration:none">
+              <span data-ic="list"></span>
+              <span>Xem Flow &amp; Requirement</span>
+            </a>
             <div class="prc-ActionList-divider"></div>
             <button class="prc-ActionList-item" id="densityBtn">
               <span data-ic="apps"></span>
@@ -1183,15 +1189,33 @@ svg.octicon { display: inline-block; overflow: visible; vertical-align: text-bot
       </div>
     </div>
 
-    <!-- ===== DIALOG: XÁC THỰC FACEID KHI THANH TOÁN TIỀN TRẢ TRƯỚC ===== -->
+    <!-- ===== DIALOG: SINH QR XÁC THỰC & APP VẬN HÀNH QUÉT FACEID ===== -->
     <div class="prc-DialogBackdrop" id="faceIdModal">
-      <div class="prc-Dialog" style="width:min(510px,100%)">
+      <div class="prc-Dialog" style="width:min(620px,100%)">
         <div class="prc-Dialog-header">
-          <h3 class="prc-Dialog-title" style="display:flex;align-items:center;gap:6px"><span data-ic="shield"></span> Xác thực FaceID · Tiền trả trước</h3>
+          <h3 class="prc-Dialog-title" style="display:flex;align-items:center;gap:6px"><span data-ic="shield"></span> QR Xác thực · App Vận hành FaceID Học sinh</h3>
           <button class="prc-Button prc-Button--invisible prc-Button--icon prc-Button--sm" data-close><span data-ic="x"></span></button>
         </div>
         <div class="prc-Dialog-body" id="faceIdBody"></div>
         <div class="cui-ModalActions" id="faceIdFooter"></div>
+      </div>
+    </div>
+
+    <!-- ===== MODAL: QUẢN LÝ & CẬP NHẬT SẢN PHẨM ===== -->
+    <div class="prc-DialogBackdrop" id="prodMgmtModal">
+      <div class="prc-Dialog" style="width:min(980px,100%)">
+        <div class="prc-Dialog-header">
+          <div style="flex:1;min-width:0">
+            <h3 class="prc-Dialog-title">Quản lý &amp; Cập nhật Sản phẩm (POS &amp; Mobile App)</h3>
+            <div class="text-muted" style="font-size:11px">Chỉnh sửa giá bán, tồn kho, trạng thái mở bán sẽ đồng bộ trực tiếp ra POS và App Vận hành</div>
+          </div>
+          <button class="prc-Button prc-Button--invisible prc-Button--icon prc-Button--sm" data-close><span data-ic="x"></span></button>
+        </div>
+        <div class="prc-Dialog-body" style="padding:12px 14px;display:flex;flex-direction:column;gap:10px" id="prodMgmtBody"></div>
+        <div class="cui-ModalActions">
+          <span class="text-muted" style="margin-right:auto;font-size:11.5px">Thay đổi có hiệu lực ngay trên danh mục bán hàng POS</span>
+          <button class="prc-Button prc-Button--primary prc-Button--sm" data-close>Hoàn tất</button>
+        </div>
       </div>
     </div>
 
@@ -2337,7 +2361,7 @@ function renderStep2Checkout() {
             <button class="prc-Button prc-Button--lg" data-gostep="1" title="Quay lại chọn thêm món">${icon('arrowLeft',13)} Quay lại</button>
             <button class="prc-Button prc-Button--lg" id="parkOrderStep2Btn" title="Giữ đơn này ở Bước 2 & mở ngay đơn mới cho HS tiếp theo (F2)">Giữ (F2)</button>
             <button class="prc-Button prc-Button--success prc-Button--lg" id="submitPayBtn" style="flex:1;justify-content:space-between" ${canComplete?'':'disabled'}>
-              <span style="display:inline-flex;align-items:center;gap:5px">${icon(o.method==='wallet' && !o.faceVerified ? 'shield' : 'check',15)} ${o.method==='wallet' && walletCover>0 && !o.faceVerified ? 'Quét FaceID & Thu' : 'Hoàn tất Thanh toán'}</span>
+              <span style="display:inline-flex;align-items:center;gap:5px">${icon(o.method==='wallet' && !o.faceVerified ? 'shield' : 'check',15)} ${o.method==='wallet' && walletCover>0 && !o.faceVerified ? 'Sinh QR &amp; FaceID' : 'Hoàn tất Thanh toán'}</span>
               <span class="num" id="submitPayAmt">${fmtD(t.total)} (F9)</span>
             </button>
           </div>
@@ -2674,7 +2698,35 @@ function openLineNoteModal(idx) {
   setTimeout(() => $('#lineNoteInp')?.focus(), 25);
 }
 
-let faceScanTimer = null;
+function renderVerifyQrSvg(seedText) {
+  let hash = 2166136261;
+  for (let i = 0; i < seedText.length; i++) {
+    hash ^= seedText.charCodeAt(i);
+    hash = Math.imul(hash, 16777619);
+  }
+  const N = 21;
+  const cells = [];
+  const inFinder = (r, c) =>
+    (r < 7 && c < 7) || (r < 7 && c >= N - 7) || (r >= N - 7 && c < 7);
+  for (let r = 0; r < N; r++) {
+    for (let c = 0; c < N; c++) {
+      let dark = false;
+      if (inFinder(r, c)) {
+        const lr = r >= N - 7 ? r - (N - 7) : r;
+        const lc = c >= N - 7 ? c - (N - 7) : c;
+        dark = lr === 0 || lr === 6 || lc === 0 || lc === 6 || (lr >= 2 && lr <= 4 && lc >= 2 && lc <= 4);
+      } else {
+        hash ^= (r * 31 + c * 17);
+        hash = Math.imul(hash, 16777619);
+        dark = (Math.abs(hash) % 10) < 5;
+      }
+      if (dark) cells.push(`<rect x="${c}" y="${r}" width="1" height="1" fill="#1f2328"/>`);
+    }
+  }
+  return `<svg viewBox="0 0 ${N} ${N}" width="138" height="138" shape-rendering="crispEdges">${cells.join('')}</svg>`;
+}
+
+let faceScanTimer = null, faceTtlTimer = null;
 function openFaceIdModal(autoCompleteAfter = false) {
   const o = order();
   const c = o.cust ? person(o.cust) : null;
@@ -2683,76 +2735,117 @@ function openFaceIdModal(autoCompleteAfter = false) {
 
   const remLim = Math.max(0, c.limit - c.spent);
   const walletCover = Math.min(t.total, c.balance, o.parentApproved ? t.total : remLim);
-  let state = 'scanning'; // 'scanning' | 'matched'
+  const ordCode = `ORD-${String(o.id).padStart(4, '0')}`;
+  let nonce = Math.random().toString(36).slice(2, 8).toUpperCase();
+  let state = 'waiting'; // 'waiting' | 'mobile_face' | 'matched'
+  let ttl = 90;
   let score = (98.8 + Math.random() * 1.1).toFixed(1) + '%';
 
   const draw = () => {
-    const isOk = state === 'matched';
+    const qrPayload = JSON.stringify({ orderCode: ordCode, studentCode: c.code, amount: walletCover, nonce });
+    const isScanningFace = state === 'mobile_face';
+    const isMatched = state === 'matched';
+
     $('#faceIdBody').innerHTML = `
       <div class="face-grid">
-        <div class="face-frame ${isOk?'is-ok':''}">
-          <span class="face-corner tl"></span><span class="face-corner tr"></span>
-          <span class="face-corner bl"></span><span class="face-corner br"></span>
-          ${!isOk ? '<div class="face-scan-bar"></div>' : ''}
-          <div class="face-avatar-ring">${isOk ? icon('check', 34) : esc(initials(c.name))}</div>
-          <div style="font-size:11.5px;font-weight:600;color:${isOk?'#3fb950':'#58a6ff'}">
-            ${isOk ? `Đã khớp FaceID (${score})` : 'Đang quét khuôn mặt…'}
+        <div class="qr-pos-panel">
+          <div style="font-size:11px;font-weight:700;color:var(--brand-primary)">QR XÁC THỰC TRÊN POS</div>
+          <div class="qr-code-box">${renderVerifyQrSvg(qrPayload)}</div>
+          <div class="mono" style="font-size:11px;font-weight:600">${ordCode} · ${c.code}</div>
+          <div class="text-muted num" style="font-size:11px">
+            Hiệu lực còn <strong style="color:${ttl<=15?'var(--fgColor-danger)':'var(--fgColor-default)'}">${ttl}s</strong>
           </div>
-          <div style="font-size:10px;color:#8b949e">Camera Quầy #01</div>
+          <button class="prc-Button prc-Button--sm" id="rescanFaceBtn" style="width:100%">Sinh lại QR mới</button>
         </div>
 
-        <div style="display:flex;flex-direction:column;gap:8px;min-width:0;width:100%">
+        <div style="display:flex;flex-direction:column;gap:9px;min-width:0;width:100%">
           <div>
             <div style="font-weight:700;font-size:14px">${esc(c.name)} <span class="prc-Label prc-Label--sm prc-Label--accent">${c.cls}</span></div>
-            <div class="text-muted mono" style="font-size:11px">${c.code} · ${esc(c.parent)}</div>
+            <div class="text-muted mono" style="font-size:11px">Mã HS: ${c.code} · PH: ${esc(c.parent)}</div>
           </div>
-          <div style="padding:8px 10px;border-radius:6px;background:var(--bgColor-muted);border:1px solid var(--borderColor-default)">
+
+          <div style="padding:7px 10px;border-radius:6px;background:var(--bgColor-muted);border:1px solid var(--borderColor-default)">
             <div class="cui-CardRow"><span class="cui-CardRow-label">Trừ Tiền trả trước</span><span class="cui-CardRow-val num" style="color:var(--fgColor-accent)">−${fmtD(walletCover)}</span></div>
             <div class="cui-CardRow"><span class="cui-CardRow-label">Số dư còn lại</span><span class="cui-CardRow-val num" style="color:var(--fgColor-success)">${fmtD(Math.max(0, c.balance - walletCover))}</span></div>
           </div>
-          <div class="prc-Flash ${isOk?'prc-Flash--success':''}" style="font-size:11.5px">
-            ${icon(isOk ? 'check' : 'person', 14)}
-            <span>${isOk ? 'Xác thực chính chủ thành công. Sẵn sàng khấu trừ tiền trả trước.' : 'Mời học sinh nhìn thẳng vào camera trước quầy thu ngân.'}</span>
+
+          <div class="verify-steps-list">
+            <div class="verify-step-row is-done">
+              <span class="verify-step-dot">✓</span>
+              <span>1. POS sinh QR chứa Mã đơn &amp; Mã HS</span>
+            </div>
+            <div class="verify-step-row ${isScanningFace?'is-active':(isMatched?'is-done':'')}">
+              <span class="verify-step-dot">${isMatched?'✓':'2'}</span>
+              <span>${isScanningFace ? 'App Vận hành đang quét FaceID của học sinh…' : (isMatched ? `Đã khớp FaceID chính chủ (${score})` : '2. NV Vận hành dùng App quét QR &amp; FaceID HS')}</span>
+            </div>
+            <div class="verify-step-row ${isMatched?'is-done':''}">
+              <span class="verify-step-dot">${isMatched?'✓':'3'}</span>
+              <span>${isMatched ? 'Tự động xác nhận &amp; hoàn tất đơn trên POS!' : '3. Auto trả tín hiệu hoàn tất thanh toán về POS'}</span>
+            </div>
+          </div>
+
+          <div class="prc-Flash ${isMatched?'prc-Flash--success':''}" style="font-size:11.5px">
+            ${icon(isMatched ? 'check' : 'shield', 14)}
+            <span>${isMatched
+              ? 'Xác thực chính chủ thành công — POS đang tự động hoàn tất đơn hàng.'
+              : 'Mời NV vận hành mở App Vận hành quét QR bên trái, sau đó quét FaceID đúng học sinh này (tránh đọc bừa mã bạn khác).'}</span>
           </div>
         </div>
       </div>`;
 
     $('#faceIdFooter').innerHTML = `
       <button class="prc-Button prc-Button--sm" data-close>Hủy</button>
-      <button class="prc-Button prc-Button--sm" id="rescanFaceBtn">Quét lại</button>
-      ${!isOk ? `<button class="prc-Button prc-Button--sm" id="manualFaceBtn">Xác nhận thủ công</button>` : ''}
-      <button class="prc-Button prc-Button--primary prc-Button--sm" id="confirmFacePayBtn" ${isOk?'':'disabled'}>
-        ${icon('check',13)} ${autoCompleteAfter ? 'Xác nhận & Thanh toán' : 'Xác nhận FaceID'}
+      ${!isMatched ? `<button class="prc-Button prc-Button--sm" id="manualFaceBtn">Xác nhận thủ công (Dự phòng)</button>` : ''}
+      <button class="prc-Button prc-Button--primary prc-Button--sm" id="simMobileFaceBtn" ${isScanningFace||isMatched?'disabled':''}>
+        ${icon('person',13)} ${isScanningFace ? 'Đang quét FaceID…' : (isMatched ? 'Đang hoàn tất đơn…' : 'Mô phỏng App Vận hành quét QR & FaceID HS')}
       </button>`;
   };
 
-  const startScan = () => {
+  const resetQr = () => {
     clearTimeout(faceScanTimer);
-    state = 'scanning';
+    clearInterval(faceTtlTimer);
+    nonce = Math.random().toString(36).slice(2, 8).toUpperCase();
     score = (98.8 + Math.random() * 1.1).toFixed(1) + '%';
+    state = 'waiting';
+    ttl = 90;
+    draw();
+    faceTtlTimer = setInterval(() => {
+      if (!$('#faceIdModal').classList.contains('open')) { clearInterval(faceTtlTimer); return; }
+      if (state === 'waiting' && ttl > 0) {
+        ttl--;
+        if (ttl === 0) { resetQr(); toast('QR hết hạn — hệ thống đã tự sinh mã QR mới', 'attention'); }
+        else { draw(); }
+      }
+    }, 1000);
+  };
+
+  const runMobileSimulate = () => {
+    clearTimeout(faceScanTimer);
+    state = 'mobile_face';
     draw();
     faceScanTimer = setTimeout(() => {
       if (!$('#faceIdModal').classList.contains('open')) return;
       state = 'matched';
       draw();
-    }, 950);
+      faceScanTimer = setTimeout(() => {
+        if (!$('#faceIdModal').classList.contains('open')) return;
+        o.faceVerified = true; o.faceScore = score;
+        closeModals();
+        toast(`App Vận hành đã xác thực FaceID (${score}) — Tự động hoàn tất đơn`, 'success');
+        if (autoCompleteAfter) completeSale(); else renderAll();
+      }, 650);
+    }, 900);
   };
 
-  startScan();
+  resetQr();
   $('#faceIdModal').onclick = ev => {
-    if (ev.target.closest('#rescanFaceBtn')) { startScan(); return; }
+    if (ev.target.closest('#rescanFaceBtn')) { resetQr(); return; }
+    if (ev.target.closest('#simMobileFaceBtn')) { runMobileSimulate(); return; }
     if (ev.target.closest('#manualFaceBtn')) {
-      clearTimeout(faceScanTimer);
+      clearTimeout(faceScanTimer); clearInterval(faceTtlTimer);
       o.faceVerified = true; o.faceScore = 'Thủ công';
       closeModals();
-      toast('Đã xác nhận chính chủ học sinh thủ công', 'success');
-      if (autoCompleteAfter) completeSale(); else renderAll();
-      return;
-    }
-    if (ev.target.closest('#confirmFacePayBtn')) {
-      clearTimeout(faceScanTimer);
-      o.faceVerified = true; o.faceScore = score;
-      closeModals();
+      toast('Đã xác nhận chính chủ học sinh thủ công (có ghi log)', 'success');
       if (autoCompleteAfter) completeSale(); else renderAll();
     }
   };
@@ -3231,7 +3324,92 @@ function openCfd() {
   $('#cfdModal').classList.add('open');
 }
 
-function closeModals() { clearTimeout(faceScanTimer); document.querySelectorAll('.prc-DialogBackdrop').forEach(m => m.classList.remove('open')); }
+function openProductMgmtModal(shopFilter = 'all', q = '') {
+  const list = PRODUCTS.filter(p => (shopFilter === 'all' || p.shop === shopFilter) && (!q || (p.name + ' ' + p.sku).toLowerCase().includes(q.toLowerCase())));
+  $('#prodMgmtBody').innerHTML = `
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+      <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+        <label class="prc-TextInput" style="width:210px">
+          <span class="lead-ic">${icon('search',14)}</span>
+          <input id="pmSearchInp" value="${esc(q)}" placeholder="Tìm tên món, mã SKU…">
+        </label>
+        <ul class="prc-SegmentedControl">
+          ${['all','Canteen','Coffee Shop','School Shop'].map(sp =>
+            `<li><button aria-current="${shopFilter===sp}" data-pmshop="${sp}" style="padding:0 8px;font-size:11.5px">${sp==='all'?'Tất cả quầy':sp}</button></li>`
+          ).join('')}
+        </ul>
+      </div>
+      <button class="prc-Button prc-Button--primary prc-Button--sm" id="pmQuickAddBtn">${icon('plus',13)} Thêm món nhanh</button>
+    </div>
+
+    <div class="cui-DG-wrap" style="max-height:360px">
+      <table class="cui-DG-table">
+        <thead>
+          <tr>
+            <th>Mã SKU</th><th>Tên sản phẩm</th><th>Quầy</th>
+            <th style="text-align:right;width:110px">Đơn giá (đ)</th>
+            <th style="text-align:right;width:85px">Tồn kho</th>
+            <th style="text-align:center;width:110px">Trạng thái</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${list.map(p => `
+            <tr>
+              <td><span class="tdv-DocChip">${p.sku}</span></td>
+              <td><strong>${esc(p.name)}</strong> <span class="text-muted">(${p.unit})</span></td>
+              <td>${p.shop}</td>
+              <td style="text-align:right">
+                <input type="number" min="0" step="1000" value="${p.price}" data-pmprice="${p.id}"
+                  style="width:90px;text-align:right;height:26px;padding:0 6px;border:1px solid var(--borderColor-default);border-radius:5px;font-size:12px">
+              </td>
+              <td style="text-align:right">
+                <input type="number" min="0" value="${p.stock}" data-pmstock="${p.id}"
+                  style="width:66px;text-align:right;height:26px;padding:0 6px;border:1px solid var(--borderColor-default);border-radius:5px;font-size:12px">
+              </td>
+              <td style="text-align:center">
+                <button class="prc-Button prc-Button--sm" data-pmtoggle="${p.id}" style="height:24px;font-size:11px;color:${p.stock>0?'var(--fgColor-success)':'var(--fgColor-danger)'}">
+                  ${p.stock > 0 ? 'Đang mở bán' : 'Tạm hết hàng'}
+                </button>
+              </td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    </div>`;
+
+  $('#prodMgmtModal').classList.add('open');
+  $('#pmSearchInp').oninput = e => { openProductMgmtModal(shopFilter, e.target.value); $('#pmSearchInp').focus(); };
+  $('#prodMgmtBody').querySelectorAll('[data-pmshop]').forEach(b => {
+    b.onclick = () => openProductMgmtModal(b.dataset.pmshop, $('#pmSearchInp')?.value || '');
+  });
+  $('#prodMgmtBody').querySelectorAll('[data-pmprice]').forEach(inp => {
+    inp.onchange = () => {
+      const p = prod(inp.dataset.pmprice);
+      if (p) { p.price = Math.max(0, Number(inp.value) || 0); renderAll(); toast(`Đã cập nhật giá ${p.name}: ${fmtD(p.price)}`, 'success'); }
+    };
+  });
+  $('#prodMgmtBody').querySelectorAll('[data-pmstock]').forEach(inp => {
+    inp.onchange = () => {
+      const p = prod(inp.dataset.pmstock);
+      if (p) { p.stock = Math.max(0, Number(inp.value) || 0); openProductMgmtModal(shopFilter, $('#pmSearchInp')?.value || ''); renderAll(); }
+    };
+  });
+  $('#prodMgmtBody').querySelectorAll('[data-pmtoggle]').forEach(btn => {
+    btn.onclick = () => {
+      const p = prod(btn.dataset.pmtoggle);
+      if (p) { p.stock = p.stock > 0 ? 0 : 25; openProductMgmtModal(shopFilter, $('#pmSearchInp')?.value || ''); renderAll(); toast(`Đã chuyển ${p.name} sang "${p.stock>0?'Mở bán':'Tạm hết hàng'}"`, 'success'); }
+    };
+  });
+  $('#pmQuickAddBtn').onclick = () => {
+    const id = 'NEW' + (PRODUCTS.length + 1);
+    const sp = S.shop;
+    PRODUCTS.unshift({ id, sku: id, name: `Món mới (${sp})`, shop: sp, cat: 'Món thêm', price: 25000, unit: 'Phần', stock: 30, img: PRODUCTS[0].img, tags: ['Bán chạy'] });
+    openProductMgmtModal(shopFilter, ''); renderAll();
+    toast(`Đã thêm sản phẩm mới vào ${sp} và đồng bộ danh mục!`, 'success');
+  };
+}
+
+function closeModals() { clearTimeout(faceScanTimer); clearInterval(faceTtlTimer); document.querySelectorAll('.prc-DialogBackdrop').forEach(m => m.classList.remove('open')); }
 function closeCartDrawer() { $('#cartPanel').classList.remove('open'); $('#cartBackdrop').classList.remove('open'); }
 function closePreorderDrawer() { $('#preorderDrawer').classList.remove('open'); $('#drawerBackdrop').classList.remove('open'); }
 
@@ -3581,6 +3759,7 @@ function parkAndNewOrder() {
     renderAll(); return;
   }
   if (e.target.closest('#openFaceIdBtn')) { openFaceIdModal(false); return; }
+  if (e.target.closest('#prodMgmtBtn')) { $('#actionMenu').classList.remove('open'); openProductMgmtModal(S.shop, ''); return; }
 
   // Chiết khấu & Thanh toán ở Bước 2
   const dunit = e.target.closest('[data-dunit]');
@@ -3827,7 +4006,7 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Enter' && $('#lineNoteModal').classList.contains('open')) { e.preventDefault(); $('#lineNoteSaveBtn').click(); return; }
   if (e.key === 'Enter' && $('#faceIdModal').classList.contains('open')) {
     e.preventDefault();
-    const btn = $('#confirmFacePayBtn');
+    const btn = $('#simMobileFaceBtn');
     if (btn && !btn.disabled) btn.click();
     return;
   }

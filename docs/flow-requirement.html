@@ -1,0 +1,884 @@
+<!doctype html>
+<html lang="vi" data-color-mode="light" data-light-theme="light" data-dark-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Edison POS · Flow & Requirement Specification (Canteen · Coffee · School Shop)</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230969da'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='sans-serif' font-weight='700' font-size='18' fill='white'%3EE%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../styles/tokens.css">
+  <link rel="stylesheet" href="../styles/theme.css">
+  <link rel="stylesheet" href="../styles/colors.css">
+  <link rel="stylesheet" href="../styles/utilities.css">
+  <link rel="stylesheet" href="../styles/base.css">
+  <link rel="stylesheet" href="../styles/primer-overrides.css">
+  <style>
+    :root, [data-color-mode="light"] {
+      --bgColor-default: #ffffff;
+      --bgColor-muted: #f6f8fa;
+      --bgColor-inset: #f6f8fa;
+      --bgColor-neutral-muted: rgba(175, 184, 193, 0.2);
+      --bgColor-accent-muted: #ddf4ff;
+      --bgColor-success-muted: #dafbe1;
+      --bgColor-attention-muted: #fff8c5;
+      --bgColor-danger-muted: #ffebe9;
+      --fgColor-default: #1f2328;
+      --fgColor-muted: #59636e;
+      --fgColor-accent: #0969da;
+      --fgColor-success: #1a7f37;
+      --fgColor-attention: #9a6700;
+      --fgColor-danger: #cf222e;
+      --borderColor-default: #d1d9e0;
+      --borderColor-muted: #e5eaef;
+      --brand-primary: #0969da;
+      --brand-accent-muted: #ddf4ff;
+    }
+    [data-color-mode="dark"] {
+      --bgColor-default: #0d1117;
+      --bgColor-muted: #161b22;
+      --bgColor-inset: #010409;
+      --bgColor-neutral-muted: rgba(110, 118, 129, 0.28);
+      --bgColor-accent-muted: rgba(56, 139, 253, 0.15);
+      --bgColor-success-muted: rgba(46, 160, 67, 0.15);
+      --bgColor-attention-muted: rgba(187, 128, 9, 0.15);
+      --bgColor-danger-muted: rgba(248, 81, 73, 0.15);
+      --fgColor-default: #e6edf3;
+      --fgColor-muted: #8b949e;
+      --fgColor-accent: #58a6ff;
+      --fgColor-success: #3fb950;
+      --fgColor-attention: #d29922;
+      --fgColor-danger: #f85149;
+      --borderColor-default: #30363d;
+      --borderColor-muted: #21262d;
+      --brand-primary: #2f81f7;
+      --brand-accent-muted: rgba(56, 139, 253, 0.18);
+    }
+    :root {
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+      --shadow-sm: 0 1px 0 rgba(31,35,40,0.04);
+      --shadow-md: 0 3px 12px rgba(140,149,159,0.16);
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; font-family: var(--font-sans); font-size: 13px; line-height: 1.5;
+      color: var(--fgColor-default); background: var(--bgColor-inset);
+      scroll-behavior: smooth;
+    }
+    .mono { font-family: var(--font-mono); }
+    .num { font-variant-numeric: tabular-nums; }
+
+    /* Top bar */
+    .doc-topbar {
+      position: sticky; top: 0; z-index: 50;
+      background: var(--bgColor-default); border-bottom: 1px solid var(--borderColor-default);
+      padding: 0 16px; min-height: 46px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .doc-brand { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 13px; white-space: nowrap; }
+    .brand-mark {
+      width: 24px; height: 24px; border-radius: 6px; background: var(--brand-primary);
+      color: #fff; display: grid; place-items: center; font-weight: 700; font-size: 13px; flex-shrink: 0;
+    }
+    .doc-nav { display: flex; align-items: center; gap: 2px; overflow-x: auto; scrollbar-width: none; }
+    .doc-nav::-webkit-scrollbar { display: none; }
+    .doc-nav a {
+      padding: 12px 8px; font-size: 12px; font-weight: 500; color: var(--fgColor-muted);
+      text-decoration: none; border-bottom: 2px solid transparent; white-space: nowrap;
+    }
+    .doc-nav a:hover { color: var(--fgColor-default); }
+    .doc-nav a.active { color: var(--fgColor-default); font-weight: 600; border-bottom-color: var(--brand-primary); }
+    .doc-actions { display: flex; align-items: center; gap: 6px; }
+
+    /* Primer buttons & labels */
+    .prc-Button {
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      height: 28px; padding: 0 10px; font-size: 12px; font-weight: 500; border-radius: 6px;
+      border: 1px solid var(--borderColor-default); background: var(--bgColor-default); color: var(--fgColor-default);
+      cursor: pointer; text-decoration: none; white-space: nowrap; font-family: inherit;
+    }
+    .prc-Button:hover { background: var(--bgColor-muted); }
+    .prc-Button--primary { background: var(--brand-primary); border-color: var(--brand-primary); color: #fff; font-weight: 600; }
+    .prc-Button--primary:hover { filter: brightness(0.95); background: var(--brand-primary); }
+
+    .prc-Label {
+      display: inline-flex; align-items: center; gap: 4px; padding: 1px 7px; border-radius: 999px;
+      font-size: 11px; font-weight: 500; border: 0; white-space: nowrap;
+      background: var(--bgColor-neutral-muted); color: var(--fgColor-muted);
+    }
+    .prc-Label--accent { background: var(--app-accent-muted, #ddf4ff); color: var(--app-accent-fg, #0969da); }
+    .prc-Label--success { background: var(--app-success-muted, #dafbe1); color: var(--app-success-fg, #1a7f37); }
+    .prc-Label--attention { background: var(--app-attention-muted, #fff8c5); color: var(--app-attention-fg, #9a6700); }
+    .prc-Label--danger { background: var(--app-danger-muted, #ffebe9); color: var(--app-danger-fg, #cf222e); }
+    .prc-Label--done { background: var(--app-done-muted, #fbefff); color: var(--app-done-fg, #8250df); }
+
+    /* Layout container */
+    .doc-main { max-width: 1280px; margin: 0 auto; padding: 16px 18px 40px; display: flex; flex-direction: column; gap: 18px; }
+    .hero-card {
+      background: var(--bgColor-default); border: 1px solid var(--borderColor-default); border-radius: 10px;
+      padding: 16px 20px; display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 16px; align-items: center;
+    }
+    .hero-title { margin: 0 0 6px; font-size: 19px; font-weight: 700; letter-spacing: -0.01em; }
+    .hero-desc { margin: 0; color: var(--fgColor-muted); font-size: 13px; }
+    .hero-meta-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .meta-tile {
+      padding: 9px 11px; border-radius: 8px; background: var(--bgColor-muted); border: 1px solid var(--borderColor-muted);
+    }
+    .meta-tile-lbl { font-size: 11px; color: var(--fgColor-muted); }
+    .meta-tile-val { font-size: 13px; font-weight: 600; margin-top: 2px; }
+
+    /* Section */
+    .doc-section {
+      background: var(--bgColor-default); border: 1px solid var(--borderColor-default); border-radius: 10px; overflow: hidden;
+      scroll-margin-top: 58px;
+    }
+    .doc-sec-head {
+      padding: 11px 16px; border-bottom: 1px solid var(--borderColor-muted); background: var(--bgColor-muted);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    }
+    .doc-sec-title { margin: 0; font-size: 14.5px; font-weight: 700; display: flex; align-items: center; gap: 7px; }
+    .doc-sec-body { padding: 16px; }
+
+    /* Module separation diagram */
+    .arch-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    .arch-box {
+      border: 1px solid var(--borderColor-default); border-radius: 8px; padding: 12px;
+      display: flex; flex-direction: column; gap: 7px; background: var(--bgColor-default);
+    }
+    .arch-box.is-core { border-top: 3px solid var(--brand-primary); }
+    .arch-box.is-mobile { border-top: 3px solid #1a7f37; }
+    .arch-box.is-parent { border-top: 3px solid #8250df; }
+    .arch-box.is-optional { border-top: 3px dashed #9a6700; background: var(--bgColor-muted); }
+    .arch-box h4 { margin: 0; font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .arch-box ul { margin: 0; padding-left: 16px; font-size: 12px; color: var(--fgColor-muted); display: flex; flex-direction: column; gap: 3px; }
+
+    /* Interactive Flow Tabs */
+    .flow-tabs {
+      display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 12px;
+    }
+    .flow-tab {
+      height: 30px; padding: 0 12px; border-radius: 6px; border: 1px solid var(--borderColor-default);
+      background: var(--bgColor-default); color: var(--fgColor-muted); font-size: 12px; font-weight: 500;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .flow-tab:hover { color: var(--fgColor-default); background: var(--bgColor-muted); }
+    .flow-tab.active { background: var(--brand-primary); border-color: var(--brand-primary); color: #fff; font-weight: 600; }
+
+    .flow-workspace {
+      display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(290px, 0.85fr); gap: 14px; align-items: start;
+    }
+    .flow-canvas {
+      border: 1px solid var(--borderColor-default); border-radius: 8px; background: var(--bgColor-inset);
+      padding: 14px; overflow-x: auto;
+    }
+    .flow-inspector {
+      border: 1px solid var(--borderColor-default); border-radius: 8px; background: var(--bgColor-muted);
+      padding: 13px; display: flex; flex-direction: column; gap: 10px; position: sticky; top: 64px;
+    }
+    .flow-inspector h4 { margin: 0; font-size: 13.5px; font-weight: 700; }
+    .kv-row { display: flex; justify-content: space-between; gap: 10px; font-size: 12px; padding: 4px 0; border-bottom: 1px solid var(--borderColor-muted); }
+    .kv-row:last-child { border-bottom: 0; }
+    .kv-lbl { color: var(--fgColor-muted); flex-shrink: 0; }
+    .kv-val { font-weight: 600; text-align: right; }
+
+    /* SVG interactive nodes */
+    .svg-node { cursor: pointer; transition: transform .12s ease; }
+    .svg-node:hover rect.node-box { stroke: var(--brand-primary); stroke-width: 2; }
+    .svg-node.selected rect.node-box { stroke: var(--brand-primary); stroke-width: 2.2; fill: var(--brand-accent-muted); }
+
+    /* Requirement Filter + DataTable (tdv_demo style) */
+    .req-toolbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 12px;
+    }
+    .seg-ctrl {
+      display: inline-flex; padding: 2px; border-radius: 6px; background: var(--bgColor-muted); border: 1px solid var(--borderColor-default);
+    }
+    .seg-ctrl button {
+      border: 0; background: transparent; padding: 4px 10px; border-radius: 5px; font-size: 12px; font-weight: 500;
+      color: var(--fgColor-muted); cursor: pointer;
+    }
+    .seg-ctrl button.active { background: var(--brand-primary); color: #fff; font-weight: 600; }
+
+    .tdv-wrap { border: 1px solid var(--borderColor-default); border-radius: 8px; overflow-x: auto; background: var(--bgColor-default); }
+    .tdv-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    .tdv-table th {
+      text-align: left; padding: 8px 11px; font-weight: 600; color: var(--fgColor-muted);
+      background: var(--bgColor-muted); border-bottom: 1px solid var(--borderColor-default); white-space: nowrap;
+    }
+    .tdv-table td {
+      padding: 8px 11px; border-bottom: 1px solid var(--borderColor-muted); vertical-align: top;
+    }
+    .tdv-table tbody tr:last-child td { border-bottom: 0; }
+    .tdv-table tbody tr:hover td { background: var(--bgColor-accent-muted); }
+    .req-code {
+      display: inline-block; padding: 1px 6px; border-radius: 5px; font-family: var(--font-mono); font-size: 11px;
+      font-weight: 600; background: var(--app-accent-muted, #ddf4ff); color: var(--app-accent-fg, #0969da);
+    }
+
+    /* Mobile + Admin Preview Wireframes */
+    .preview-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .phone-frame {
+      border: 1px solid var(--borderColor-default); border-radius: 14px; background: var(--bgColor-default);
+      overflow: hidden; box-shadow: var(--shadow-sm); display: flex; flex-direction: column;
+    }
+    .phone-head {
+      padding: 9px 12px; background: var(--bgColor-muted); border-bottom: 1px solid var(--borderColor-default);
+      display: flex; align-items: center; justify-content: space-between; font-weight: 600; font-size: 12px;
+    }
+    .phone-body { padding: 11px 12px; display: flex; flex-direction: column; gap: 8px; flex: 1; font-size: 12px; }
+    .mini-card {
+      padding: 8px 10px; border-radius: 7px; border: 1px solid var(--borderColor-default); background: var(--bgColor-inset);
+    }
+
+    /* Checklist & Code */
+    .agenda-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .agenda-item {
+      padding: 10px 12px; border: 1px solid var(--borderColor-default); border-radius: 8px;
+      display: flex; gap: 10px; align-items: flex-start;
+    }
+    .agenda-num {
+      width: 22px; height: 22px; border-radius: 999px; background: var(--brand-primary); color: #fff;
+      font-size: 11px; font-weight: 700; display: grid; place-items: center; flex-shrink: 0;
+    }
+    pre.code-box {
+      margin: 0; padding: 11px 13px; border-radius: 8px; background: #0d1117; color: #e6edf3;
+      font-family: var(--font-mono); font-size: 11.5px; line-height: 1.5; overflow-x: auto;
+    }
+
+    @media (max-width: 980px) {
+      .hero-card, .flow-workspace, .preview-grid, .agenda-grid { grid-template-columns: 1fr; }
+      .arch-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .flow-inspector { position: static; }
+    }
+    @media (max-width: 600px) {
+      .arch-grid, .hero-meta-grid { grid-template-columns: 1fr; }
+      .doc-main { padding: 10px; }
+    }
+    @media print {
+      .doc-topbar, .flow-tabs, .req-toolbar { display: none !important; }
+      .doc-section { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Navigation -->
+  <header class="doc-topbar">
+    <div class="doc-brand">
+      <div class="brand-mark">E</div>
+      <span>Edison School POS · Flow &amp; Requirement</span>
+      <span class="prc-Label prc-Label--accent">Module Độc lập</span>
+    </div>
+    <nav class="doc-nav" id="docNav">
+      <a href="#sec-arch" class="active">1. Kiến trúc Module</a>
+      <a href="#sec-flow">2. Sơ đồ Flow</a>
+      <a href="#sec-req">3. Yêu cầu (Requirement)</a>
+      <a href="#sec-wire">4. Minh họa Mobile &amp; SP</a>
+      <a href="#sec-api">5. Payload QR &amp; Sync</a>
+      <a href="#sec-agenda">6. Chốt họp tối nay</a>
+    </nav>
+    <div class="doc-actions">
+      <a class="prc-Button" href="../mockup/pos-v2.html">Mở Mockup POS</a>
+      <button class="prc-Button" id="toggleThemeBtn">Dark / Light</button>
+      <button class="prc-Button prc-Button--primary" onclick="window.print()">In / Xuất PDF</button>
+    </div>
+  </header>
+
+  <main class="doc-main">
+
+    <!-- Hero Summary -->
+    <section class="hero-card">
+      <div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">
+          <span class="prc-Label prc-Label--accent">Canteen · Coffee Shop · School Shop</span>
+          <span class="prc-Label prc-Label--success">POS Web + App Vận hành FaceID</span>
+          <span class="prc-Label prc-Label--attention">Phân tách Core vs Optional (Bên thứ 3)</span>
+        </div>
+        <h1 class="hero-title">Tài liệu Luồng Nghiệp vụ (Flow) &amp; Đặc tả Yêu cầu Module Canteen / School Shop</h1>
+        <p class="hero-desc">
+          Tách thành <strong>1 module độc lập</strong> để không ảnh hưởng các hệ thống hiện hữu.
+          Giải quyết bài toán máy tính POS không có phần cứng FaceID bằng cơ chế
+          <strong>POS sinh QRCode → App Mobile Vận hành quét QR &amp; quét FaceID học sinh xác nhận chính chủ → Tự động hoàn tất đơn trên POS</strong>,
+          kèm tính năng <strong>Order trực tiếp trên Mobile</strong>, <strong>Cập nhật sản phẩm</strong> và <strong>App Phụ huynh xem lịch sử &amp; cài hạn mức/ngày</strong>.
+        </p>
+      </div>
+      <div class="hero-meta-grid">
+        <div class="meta-tile">
+          <div class="meta-tile-lbl">Phạm vi triển khai</div>
+          <div class="meta-tile-val">1 Module riêng biệt</div>
+        </div>
+        <div class="meta-tile">
+          <div class="meta-tile-lbl">Chống mua nhầm / đọc bừa mã</div>
+          <div class="meta-tile-val">QR Đơn + FaceID HS</div>
+        </div>
+        <div class="meta-tile">
+          <div class="meta-tile-lbl">App sử dụng FaceID</div>
+          <div class="meta-tile-val">App Mobile Vận hành</div>
+        </div>
+        <div class="meta-tile">
+          <div class="meta-tile-lbl">Vai trò Phụ huynh</div>
+          <div class="meta-tile-val">Xem LS · Nạp tiền · Hạn mức</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1. Kiến trúc Module tách riêng -->
+    <section class="doc-section" id="sec-arch">
+      <div class="doc-sec-head">
+        <h2 class="doc-sec-title">1. Kiến trúc tách Module độc lập &amp; Phân ranh Core / Optional</h2>
+        <span class="prc-Label">Tránh ảnh hưởng hệ thống lõi hiện tại</span>
+      </div>
+      <div class="doc-sec-body">
+        <div class="arch-grid">
+          <div class="arch-box is-core">
+            <h4>POS Web &amp; Backoffice <span class="prc-Label prc-Label--accent">Core</span></h4>
+            <ul>
+              <li>Bán hàng đa đơn tại quầy (Canteen, Coffee, School Shop).</li>
+              <li>Sinh <strong>QRCode xác thực đơn</strong> (chứa mã đơn / mã HS + phiên token) khi thu Tiền trả trước.</li>
+              <li>Nhận tín hiệu realtime từ Server để tự động hoàn tất đơn &amp; in phiếu K80.</li>
+              <li>Quản lý &amp; cập nhật Sản phẩm, Giá, Tồn kho, Nhãn dị ứng, Chốt ca.</li>
+            </ul>
+          </div>
+          <div class="arch-box is-mobile">
+            <h4>App Mobile Vận hành <span class="prc-Label prc-Label--success">Core</span></h4>
+            <ul>
+              <li>Tương tự luồng điểm danh: nhân viên vận hành cầm điện thoại.</li>
+              <li><strong>Quét QR trên màn hình POS</strong> để nhận thông tin đơn + học sinh.</li>
+              <li><strong>Quét FaceID học sinh tại quầy</strong> xác thực đúng chính chủ, chống đọc bừa mã thẻ/mã HS.</li>
+              <li><strong>Order di động:</strong> lập đơn mới &amp; quét FaceID HS ngay trên app giờ cao điểm.</li>
+            </ul>
+          </div>
+          <div class="arch-box is-parent">
+            <h4>App Phụ huynh <span class="prc-Label prc-Label--done">Core</span></h4>
+            <ul>
+              <li><strong>Không</strong> phải bấm xác nhận mua từng đơn tại quầy.</li>
+              <li>Xem <strong>lịch sử order chi tiết</strong> của con theo ngày/tuần/quầy.</li>
+              <li>Cài đặt <strong>hạn mức chi tiêu/ngày</strong>, nhóm món hạn chế &amp; khai báo dị ứng.</li>
+              <li>Nạp tiền trả trước &amp; nhận thông báo realtime ngay khi giao dịch xong.</li>
+            </ul>
+          </div>
+          <div class="arch-box is-optional">
+            <h4>Tích hợp Bên thứ 3 <span class="prc-Label prc-Label--attention">Optional</span></h4>
+            <ul>
+              <li><em>Có thể làm hoặc triển khai ở phase sau (cắm qua Adapter/Webhook):</em></li>
+              <li>Đẩy hạch toán kế toán / ERP (FAST, MISA) cuối ngày / cuối ca.</li>
+              <li>Xuất Hóa đơn điện tử (HĐĐT máy tính tiền).</li>
+              <li>Cổng VietQR động / đối soát ngân hàng tự động &amp; trừ lương công nợ GV/NV.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Sơ đồ Flow tương tác -->
+    <section class="doc-section" id="sec-flow">
+      <div class="doc-sec-head">
+        <h2 class="doc-sec-title">2. Sơ đồ Luồng Nghiệp vụ (Interactive Flow Diagram)</h2>
+        <span class="text-muted" style="font-size:12px">Click vào từng bước trên sơ đồ để xem chi tiết dữ liệu &amp; xử lý ngoại lệ</span>
+      </div>
+      <div class="doc-sec-body">
+        <div class="flow-tabs" id="flowTabs">
+          <button class="flow-tab active" data-flow="pos-qr">Flow 1 · POS sinh QR → App Vận hành FaceID → Auto thanh toán</button>
+          <button class="flow-tab" data-flow="mobile-order">Flow 2 · Order &amp; FaceID trực tiếp trên App Mobile Vận hành</button>
+          <button class="flow-tab" data-flow="product-sync">Flow 3 · Quản lý &amp; Cập nhật Sản phẩm (Sync POS + Mobile)</button>
+          <button class="flow-tab" data-flow="parent-opt">Flow 4 · Phụ huynh &amp; Tích hợp Optional bên thứ 3</button>
+        </div>
+
+        <div class="flow-workspace">
+          <div class="flow-canvas" id="flowCanvas"></div>
+          <aside class="flow-inspector" id="flowInspector"></aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Bảng Đặc tả Requirement -->
+    <section class="doc-section" id="sec-req">
+      <div class="doc-sec-head">
+        <h2 class="doc-sec-title">3. Danh sách Yêu cầu Nghiệp vụ (Requirement Specification)</h2>
+        <span class="text-muted" style="font-size:12px">Phân loại rõ Core bắt buộc và Optional liên quan bên thứ 3</span>
+      </div>
+      <div class="doc-sec-body">
+        <div class="req-toolbar">
+          <div class="seg-ctrl" id="reqScopeFilter">
+            <button class="active" data-scope="all">Tất cả (<span id="cntAll">0</span>)</button>
+            <button data-scope="Core">Core bắt buộc (<span id="cntCore">0</span>)</button>
+            <button data-scope="Optional">Optional · Bên thứ 3 (<span id="cntOpt">0</span>)</button>
+          </div>
+          <div class="seg-ctrl" id="reqGroupFilter">
+            <button class="active" data-grp="all">Mọi phân hệ</button>
+            <button data-grp="POS &amp; QR">POS &amp; QR</button>
+            <button data-grp="Mobile Vận hành">Mobile Vận hành</button>
+            <button data-grp="Sản phẩm">Sản phẩm</button>
+            <button data-grp="Phụ huynh">Phụ huynh</button>
+            <button data-grp="Hệ thống">Hệ thống &amp; Kiểm soát</button>
+          </div>
+        </div>
+
+        <div class="tdv-wrap">
+          <table class="tdv-table">
+            <thead>
+              <tr>
+                <th style="width:92px">Mã REQ</th>
+                <th style="width:126px">Phân hệ</th>
+                <th style="width:110px">Phân loại</th>
+                <th style="width:220px">Tên yêu cầu</th>
+                <th>Mô tả chi tiết &amp; Tiêu chí nghiệm thu (AC)</th>
+              </tr>
+            </thead>
+            <tbody id="reqTbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Wireframe minh họa 3 luồng bổ sung (Mobile QR+FaceID, Mobile Order, Cập nhật SP, App PH) -->
+    <section class="doc-section" id="sec-wire">
+      <div class="doc-sec-head">
+        <h2 class="doc-sec-title">4. Minh họa Luồng Mobile Vận hành · Cập nhật Sản phẩm · App Phụ huynh</h2>
+        <a class="prc-Button" href="../mockup/pos-v2.html">Xem Mockup POS sinh QR tương tác →</a>
+      </div>
+      <div class="doc-sec-body">
+        <div class="preview-grid">
+          <div class="phone-frame">
+            <div class="phone-head">
+              <span>App Vận hành · Quét QR &amp; FaceID HS</span>
+              <span class="prc-Label prc-Label--success">Camera Mobile</span>
+            </div>
+            <div class="phone-body">
+              <div class="mini-card" style="background:var(--brand-accent-muted);border-color:var(--brand-primary)">
+                <div style="font-weight:700;color:var(--brand-primary)">Bước 1: Đã quét QR từ POS Quầy A</div>
+                <div class="mono" style="font-size:11px">Đơn #TMP-01 · Mã HS: ED0127390945</div>
+                <div style="margin-top:4px">HS: <strong>Mai Văn Nam (Lớp 4A2)</strong> · Tổng: <strong>50.000đ</strong></div>
+              </div>
+              <div class="mini-card" style="text-align:center;background:#0d1117;color:#f0f6fc;padding:16px 10px">
+                <div style="font-weight:700;color:#3fb950">Bước 2: Quét FaceID học sinh</div>
+                <div style="font-size:11px;color:#8b949e;margin-top:4px">Nhân viên vận hành hướng camera về học sinh đứng trước quầy (tương tự điểm danh)</div>
+                <div style="margin-top:8px"><span class="prc-Label prc-Label--success">Khớp chính chủ 99.4%</span></div>
+              </div>
+              <div class="mini-card">
+                <div style="font-weight:600;color:#1a7f37">Bước 3: Tự động trả tín hiệu về POS</div>
+                <div class="text-muted">Server trừ 50.000đ Tiền trả trước → POS tự hoàn tất đơn, in bill K80, báo App PH.</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="phone-frame">
+            <div class="phone-head">
+              <span>App Vận hành · Order di động</span>
+              <span class="prc-Label prc-Label--accent">Bán giờ cao điểm</span>
+            </div>
+            <div class="phone-body">
+              <div class="mini-card">
+                <div style="display:flex;justify-content:space-between;align-items:center">
+                  <strong>Chọn Quầy: Canteen / Coffee</strong>
+                  <span class="prc-Label prc-Label--accent">2 món · 42.000đ</span>
+                </div>
+                <div class="text-muted" style="margin-top:4px">1× Cơm gà sốt teriyaki · 1× Sữa tươi</div>
+              </div>
+              <div class="mini-card">
+                <div style="font-weight:600">Nhận diện HS &amp; Cảnh báo an toàn</div>
+                <div class="text-muted">Tìm theo tên/lớp hoặc quét FaceID HS → tự hiện cảnh báo dị ứng / vượt hạn mức ngày nếu có.</div>
+              </div>
+              <div class="mini-card" style="border-color:#1a7f37">
+                <div style="font-weight:600;color:#1a7f37">Xác nhận FaceID HS &amp; Phát số thứ tự</div>
+                <div class="text-muted">Xác nhận đơn ngay trên App Mobile, đẩy lệnh chế biến sang màn hình bếp/POS &amp; cộng doanh thu ca.</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="phone-frame">
+            <div class="phone-head">
+              <span>Quản lý SP &amp; App Phụ huynh</span>
+              <span class="prc-Label prc-Label--done">Backoffice + PH</span>
+            </div>
+            <div class="phone-body">
+              <div class="mini-card">
+                <div style="font-weight:700">Cập nhật Sản phẩm (POS &amp; Mobile)</div>
+                <div class="text-muted" style="margin-top:3px">
+                  • Sửa nhanh Giá bán / Giá nội bộ GV / Combo<br>
+                  • Cập nhật Tồn kho / Đánh dấu "Hết món" tức thì<br>
+                  • Gắn nhãn Dị ứng (Đậu phộng, Sữa) &amp; Hạn chế (Có ga)<br>
+                  • Đồng bộ realtime xuống POS Web &amp; App Vận hành
+                </div>
+              </div>
+              <div class="mini-card">
+                <div style="font-weight:700;color:#8250df">App Phụ huynh (Không duyệt từng đơn)</div>
+                <div class="text-muted" style="margin-top:3px">
+                  • Xem lịch sử order chi tiết từng món, số tiền, giờ mua<br>
+                  • Nạp Tiền trả trước &amp; xem số dư còn lại<br>
+                  • Cài đặt <strong>Hạn mức chi tiêu / ngày</strong> cho con (VD: 100.000đ/ngày) &amp; danh mục hạn chế
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Payload QR & Cơ chế Realtime Sync -->
+    <section class="doc-section" id="sec-api">
+      <div class="doc-sec-head">
+        <h2 class="doc-sec-title">5. Đặc tả kỹ thuật: Cấu trúc QRCode &amp; Luồng Realtime Xác nhận</h2>
+        <span class="prc-Label prc-Label--accent">Chống giả mạo &amp; chống trùng đơn</span>
+      </div>
+      <div class="doc-sec-body" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px">
+        <div>
+          <div style="font-weight:600;margin-bottom:6px">A. Dữ liệu mã hóa trong QRCode (POS sinh ra)</div>
+          <pre class="code-box">{
+  "type": "POS_FACEID_VERIFY",
+  "orderId": "ORD-20261210-0045",
+  "studentCode": "ED0127390945",
+  "amount": 50000,
+  "counterId": "CANTEEN_A",
+  "nonce": "f9a2c4b1",
+  "expiresAt": 1796873100
+}</pre>
+          <p class="text-muted" style="font-size:11.5px;margin:6px 0 0">
+            * Có thể truyền tối giản <span class="mono">orderCode</span> (server tra ra <span class="mono">studentCode</span> &amp; số tiền) kèm <span class="mono">nonce + expiresAt</span> (TTL 60–90s) để gọn QR và dễ quét nhanh.
+          </p>
+        </div>
+        <div>
+          <div style="font-weight:600;margin-bottom:6px">B. Chuỗi gọi API &amp; Tự động hoàn tất đơn trên POS</div>
+          <pre class="code-box">1. POS   → POST /api/canteen/orders/pending-verify
+         ← Trả về { orderCode, qrPayload, expiresAt } (Status: WAITING_FACEID)
+
+2. App   → Quét QR từ màn hình POS → Lấy thông tin đơn &amp; ảnh HS
+   App   → Chụp / So khớp FaceID học sinh (similarity >= threshold)
+   App   → POST /api/canteen/orders/{orderCode}/confirm-faceid
+           Body: { studentCode, staffId, matchScore, verifiedAt }
+
+3. Server→ Validate TTL + đúng studentCode + Số dư &amp; Hạn mức ngày
+         → Trừ Tiền trả trước (Transaction Atomic) → Status: COMPLETED
+         → SignalR/WebSocket Push Event "OrderPaid" về posSessionId
+         → Push Notification về App Phụ huynh</pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Agenda & Điểm cần chốt tối nay -->
+    <section class="doc-section" id="sec-agenda">
+      <div class="doc-sec-head">
+        <h2 class="doc-sec-title">6. Các điểm cần chốt trong buổi họp tối nay</h2>
+        <span class="prc-Label prc-Label--attention">Decision Log</span>
+      </div>
+      <div class="doc-sec-body">
+        <div class="agenda-grid">
+          <div class="agenda-item">
+            <div class="agenda-num">1</div>
+            <div>
+              <strong>Dùng chung hạ tầng FaceID điểm danh sẵn có?</strong>
+              <div class="text-muted">Xác nhận SDK/API nhận diện khuôn mặt của App Vận hành hiện tại có dùng trực tiếp cho luồng xác nhận đơn Canteen hay không, ngưỡng khớp tối thiểu bao nhiêu %.</div>
+            </div>
+          </div>
+          <div class="agenda-item">
+            <div class="agenda-num">2</div>
+            <div>
+              <strong>Thời gian hết hạn QR &amp; Phương án dự phòng tại quầy</strong>
+              <div class="text-muted">Chốt TTL của QR (khuyến nghị 90 giây). Nếu học sinh đứng lệch sáng/đeo khẩu trang/lỗi FaceID thì cho phép thu ngân/vận hành xử lý thế nào (quét lại, chuyển tiền mặt, hay duyệt có log).</div>
+            </div>
+          </div>
+          <div class="agenda-item">
+            <div class="agenda-num">3</div>
+            <div>
+              <strong>Phạm vi Order trên Mobile &amp; Cập nhật Sản phẩm</strong>
+              <div class="text-muted">App Mobile Vận hành bán đủ 3 quầy hay ưu tiên quầy lưu động/Canteen? Quyền cập nhật giá/tồn kho sản phẩm ai giữ (Quản lý Canteen hay Kế toán).</div>
+            </div>
+          </div>
+          <div class="agenda-item">
+            <div class="agenda-num">4</div>
+            <div>
+              <strong>Chốt danh sách mục Optional bên thứ 3 theo từng Phase</strong>
+              <div class="text-muted">Phase 1 làm Core tách module hoàn chỉnh; xác nhận thời điểm nối Kế toán (FAST/MISA), HĐĐT máy tính tiền và VietQR webhook tự động.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    const FLOWS = {
+      'pos-qr': {
+        nodes: [
+          { id:'n1', x:16,  y:26,  w:176, h:72, title:'1. POS Lập đơn', sub:'Chọn món & Học sinh', actor:'Thu ngân (POS Web)',
+            in:'Sản phẩm, mã/tên HS hoặc quẹt thẻ', out:'Đơn tạm + Chọn Tiền trả trước',
+            rules:'Kiểm tra cảnh báo dị ứng, danh mục PH hạn chế và hạn mức ngày còn lại.', status:'Nháp (DRAFT)' },
+          { id:'n2', x:236, y:26,  w:182, h:72, title:'2. Sinh QRCode xác thực', sub:'Chứa Mã đơn + Mã HS + TTL', actor:'POS Web + Server',
+            in:'orderCode, studentCode, totalAmount', out:'QRCode hiển thị trên màn POS (TTL 90s)',
+            rules:'Tạo phiên xác thực một lần (nonce). POS chuyển trạng thái chờ và mở kênh lắng nghe SignalR/WebSocket.', status:'Chờ FaceID (WAITING)' },
+          { id:'n3', x:462, y:26,  w:182, h:72, title:'3. App Vận hành quét QR', sub:'Nhận đơn từ màn hình POS', actor:'NV Vận hành (Mobile)',
+            in:'Camera App quét QR trên POS', out:'Hiển thị đơn + Tên/Lớp/Ảnh gốc HS',
+            rules:'Xác thực token QR còn hạn; khóa đơn tránh 2 máy cùng xác nhận một lúc.', status:'Đang xác thực' },
+          { id:'n4', x:688, y:26,  w:182, h:72, title:'4. Quét FaceID Học sinh', sub:'Xác nhận đúng chính chủ', actor:'NV Vận hành + Học sinh',
+            in:'Khuôn mặt HS trực tiếp trước camera đt', out:'MatchScore >= ngưỡng cho phép',
+            rules:'Chặn tuyệt đối tình trạng đọc bừa mã thẻ/mã HS của bạn khác. Không khớp -> báo lỗi & cho quét lại.', status:'Đã khớp FaceID' },
+          { id:'n5', x:462, y:146, w:182, h:72, title:'5. Server Trừ trả trước', sub:'Kiểm tra & Ghi sổ Atomic', actor:'Backend Module Canteen',
+            in:'confirm-faceid + staffId + matchScore', out:'Số dư mới + Hóa đơn hoàn tất',
+            rules:'Kiểm tra lại số dư & hạn mức ngày trong DB Transaction để tránh race condition nếu có 2 đơn song song.', status:'COMPLETED' },
+          { id:'n6', x:236, y:146, w:182, h:72, title:'6. Auto xác nhận trên POS', sub:'Realtime Push → In K80', actor:'POS Web (Tự động)',
+            in:'Event OrderPaid qua SignalR/Socket', out:'POS tự đóng QR, in phiếu K80, trừ tồn kho',
+            rules:'Thu ngân không cần bấm lại. Tự chuyển sang đơn tiếp theo trong hàng đợi giờ cao điểm.', status:'Đã thu & In phiếu' },
+          { id:'n7', x:16,  y:146, w:176, h:72, title:'7. Báo App Phụ huynh', sub:'Thông báo giao dịch tức thì', actor:'App Phụ huynh (Read/Alert)',
+            in:'Chi tiết món, số tiền, số dư còn lại', out:'Push Notification & Lưu lịch sử order',
+            rules:'PH chỉ xem lịch sử & theo dõi chi tiêu; không cần duyệt tay từng đơn tại quầy.', status:'Đã thông báo' },
+        ],
+        edges: [
+          ['n1','n2','Trả trước'],
+          ['n2','n3','Quét QR'],
+          ['n3','n4','FaceID HS'],
+          ['n4','n5','Xác nhận'],
+          ['n5','n6','Auto Push'],
+          ['n6','n7','Báo PH'],
+        ]
+      },
+      'mobile-order': {
+        nodes: [
+          { id:'m1', x:16,  y:50, w:180, h:74, title:'1. Mở Order trên App', sub:'Chọn quầy & thực đơn', actor:'NV Vận hành (Mobile)',
+            in:'Danh mục món đồng bộ từ Backoffice', out:'Giỏ hàng di động (kèm ghi chú món)',
+            rules:'Phù hợp giờ cao điểm, bán lưu động sân trường hoặc giảm tải cho quầy thu ngân chính.', status:'Lập đơn Mobile' },
+          { id:'m2', x:240, y:50, w:182, h:74, title:'2. Định danh Học sinh', sub:'Tìm tên/lớp hoặc FaceID', actor:'NV Vận hành + Học sinh',
+            in:'Mã/Tên HS hoặc quét khuôn mặt', out:'Hồ sơ HS, số dư, hạn mức ngày, dị ứng',
+            rules:'Hiển thị cảnh báo đỏ nếu món trong giỏ trùng nhóm dị ứng hoặc vượt hạn mức ngày.', status:'Kiểm tra' },
+          { id:'m3', x:466, y:50, w:182, h:74, title:'3. FaceID xác nhận đơn', sub:'Xác thực trên cùng thiết bị', actor:'App Vận hành (1 máy)',
+            in:'FaceID học sinh trước mặt', out:'Xác nhận chính chủ & phương thức thu',
+            rules:'Không cần bước trung gian QR vì thao tác lập đơn & FaceID thực hiện ngay trên cùng App Vận hành.', status:'Đã xác thực' },
+          { id:'m4', x:692, y:50, w:178, h:74, title:'4. Hoàn tất & Đẩy POS', sub:'Cấp STT / In bếp / Trừ kho', actor:'Server + POS Bếp',
+            in:'Đơn đã thanh toán từ Mobile', out:'Số thứ tự #STT + Thông báo PH',
+            rules:'Đồng bộ doanh thu ca, tồn kho tức thì với máy POS tại quầy và lưu vào cùng Lịch sử Hóa đơn ca.', status:'COMPLETED' },
+        ],
+        edges: [
+          ['m1','m2','Chọn món'],
+          ['m2','m3','Hợp lệ'],
+          ['m3','m4','Lưu đơn'],
+        ]
+      },
+      'product-sync': {
+        nodes: [
+          { id:'p1', x:16,  y:50, w:182, h:74, title:'1. Thêm / Sửa Sản phẩm', sub:'Tên, SKU, ĐVT, Ảnh, Nhóm', actor:'Quản lý Shop / Admin',
+            in:'Tên món, SKU, Quầy áp dụng, Ảnh, Tùy chọn', out:'Bản ghi sản phẩm chuẩn hóa',
+            rules:'Phân theo quầy (Canteen, Coffee, School Shop), gắn thuộc tính dị ứng (đậu phộng, sữa...) & nhóm hạn chế.', status:'Danh mục' },
+          { id:'p2', x:242, y:50, w:182, h:74, title:'2. Cấu hình Giá & Kho', sub:'Giá HS / Giá GV / Tồn kho', actor:'Quản lý Shop',
+            in:'Giá bán, Giá nội bộ, Tồn kho đầu ngày', out:'Bảng giá & Cảnh báo tồn tối thiểu',
+            rules:'Hỗ trợ đánh dấu "Hết hàng / Tạm ngưng bán" tức thì để thu ngân và mobile không nhận nhầm đơn.', status:'Giá & Kho' },
+          { id:'p3', x:468, y:50, w:182, h:74, title:'3. Kiểm soát Bán theo giờ', sub:'Khung giờ / Combo / Món nhanh', actor:'Module Sản phẩm',
+            in:'Khung giờ ăn sáng, trưa, giờ ra chơi', out:'Menu hiển thị động theo ca',
+            rules:'Món hết hàng hoặc ngoài khung giờ tự động ẩn hoặc khóa chạm trên POS & Mobile.', status:'Menu động' },
+          { id:'p4', x:694, y:50, w:176, h:74, title:'4. Sync POS & Mobile', sub:'Realtime cập nhật menu', actor:'POS Web + App Vận hành',
+            in:'Sự kiện ProductUpdated', out:'Menu mới đồng nhất toàn quầy',
+            rules:'Đảm bảo giá, tồn kho và trạng thái hết món đồng nhất giữa máy tính POS và App Mobile Vận hành.', status:'Đã đồng bộ' },
+        ],
+        edges: [
+          ['p1','p2','Lưu SP'],
+          ['p2','p3','Quy tắc'],
+          ['p3','p4','Sync'],
+        ]
+      },
+      'parent-opt': {
+        nodes: [
+          { id:'o1', x:16,  y:35, w:195, h:72, title:'1. App PH: Nạp tiền & Hạn mức', sub:'Cài hạn mức/ngày + Dị ứng', actor:'Phụ huynh (Core)',
+            in:'Số tiền nạp, Hạn mức ngày (VD 100k)', out:'Cấu hình ví trả trước của từng con',
+            rules:'PH cấu hình trước trên App. Tại quầy POS, PH không tham gia bấm duyệt đơn.', status:'Core' },
+          { id:'o2', x:265, y:35, w:195, h:72, title:'2. App PH: Xem Lịch sử Order', sub:'Minh bạch từng món & giờ ăn', actor:'Phụ huynh (Core)',
+            in:'Giao dịch từ POS & Mobile Vận hành', out:'Chi tiết đơn, hình thức thu, số dư còn',
+            rules:'Nhận thông báo đẩy ngay sau khi HS xác thực FaceID & thanh toán thành công.', status:'Core' },
+          { id:'o3', x:520, y:35, w:210, h:72, title:'3. Optional: VietQR & HĐĐT', sub:'Cổng thanh toán & Hóa đơn ĐT', actor:'Bên thứ 3 (Optional)',
+            in:'Giao dịch nạp tiền / đơn hoàn tất', out:'Webhook gạch nợ / Phát hành HĐĐT',
+            rules:'Optional: triển khai qua Adapter độc lập, bật/tắt theo nhu cầu tài chính từng giai đoạn.', status:'Optional (3rd)' },
+          { id:'o4', x:520, y:146, w:210, h:72, title:'4. Optional: Hạch toán Kế toán', sub:'Đồng bộ FAST / MISA / Lương GV', actor:'ERP Kế toán (Optional)',
+            in:'Tổng hợp doanh thu ca, công nợ GV/NV', out:'Phiếu thu / Chứng từ hạch toán tự động',
+            rules:'Optional: giúp kế toán đỡ nhập tay cuối tháng (đặc biệt luồng công nợ GV/NV & đối soát ca).', status:'Optional (3rd)' },
+        ],
+        edges: [
+          ['o1','o2','Mua hàng'],
+          ['o2','o3','Nếu nối 3rd'],
+          ['o3','o4','Cuối ca'],
+        ]
+      }
+    };
+
+    let activeFlowKey = 'pos-qr';
+    let selectedNodeId = 'n2';
+
+    function renderFlowDiagram() {
+      const flow = FLOWS[activeFlowKey];
+      if (!flow.nodes.find(n => n.id === selectedNodeId)) selectedNodeId = flow.nodes[0].id;
+
+      const maxX = Math.max(...flow.nodes.map(n => n.x + n.w)) + 20;
+      const maxY = Math.max(...flow.nodes.map(n => n.y + n.h)) + 28;
+      const cs = getComputedStyle(document.documentElement);
+      const cBg = cs.getPropertyValue('--bgColor-default').trim() || '#ffffff';
+      const cBgSel = cs.getPropertyValue('--brand-accent-muted').trim() || '#ddf4ff';
+      const cBorder = cs.getPropertyValue('--borderColor-default').trim() || '#d1d9e0';
+      const cFg = cs.getPropertyValue('--fgColor-default').trim() || '#1f2328';
+      const cMuted = cs.getPropertyValue('--fgColor-muted').trim() || '#59636e';
+      const cPri = cs.getPropertyValue('--brand-primary').trim() || '#0969da';
+
+      const nodeMap = Object.fromEntries(flow.nodes.map(n => [n.id, n]));
+      const paths = flow.edges.map(([fromId, toId, lbl]) => {
+        const a = nodeMap[fromId], b = nodeMap[toId];
+        let d, lx, ly;
+        if (b.y > a.y + a.h - 5) {
+          const sx = a.x + a.w / 2, sy = a.y + a.h;
+          const ex = b.x + b.w / 2, ey = b.y;
+          d = `M ${sx} ${sy} L ${sx} ${(sy+ey)/2} L ${ex} ${(sy+ey)/2} L ${ex} ${ey}`;
+          lx = (sx + ex) / 2; ly = (sy + ey) / 2;
+        } else if (b.x < a.x) {
+          const sx = a.x, sy = a.y + a.h / 2;
+          const ex = b.x + b.w, ey = b.y + b.h / 2;
+          d = `M ${sx} ${sy} L ${ex} ${ey}`;
+          lx = (sx + ex) / 2; ly = sy;
+        } else {
+          const x1 = a.x + a.w, y1 = a.y + a.h / 2;
+          const x2 = b.x, y2 = b.y + b.h / 2;
+          d = `M ${x1} ${y1} L ${x2} ${y2}`;
+          lx = (x1 + x2) / 2; ly = y1;
+        }
+        const pw = Math.max(44, lbl.length * 6.2 + 12);
+        return `<g>
+          <path d="${d}" fill="none" stroke="${cMuted}" stroke-width="1.6" marker-end="url(#arrowHead)"/>
+          <rect x="${lx - pw/2}" y="${ly - 17}" width="${pw}" height="15" rx="4" fill="${cBg}" stroke="${cBorder}" stroke-width="0.8"/>
+          <text x="${lx}" y="${ly - 6.5}" text-anchor="middle" font-size="9.5" font-weight="600" fill="${cMuted}">${lbl}</text>
+        </g>`;
+      }).join('');
+
+      const nodesSvg = flow.nodes.map(n => {
+        const isSel = n.id === selectedNodeId;
+        return `<g class="svg-node ${isSel ? 'selected' : ''}" data-node="${n.id}">
+          <rect class="node-box" x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" rx="8"
+            fill="${isSel ? cBgSel : cBg}" stroke="${isSel ? cPri : cBorder}" stroke-width="${isSel ? 2 : 1.2}"/>
+          <text x="${n.x + 11}" y="${n.y + 24}" font-size="12" font-weight="700" fill="${cFg}">${n.title}</text>
+          <text x="${n.x + 11}" y="${n.y + 42}" font-size="10.5" fill="${cMuted}">${n.sub}</text>
+          <text x="${n.x + 11}" y="${n.y + 58}" font-size="10" font-weight="600" fill="${cPri}">${n.actor}</text>
+        </g>`;
+      }).join('');
+
+      document.getElementById('flowCanvas').innerHTML = `
+        <svg viewBox="0 0 ${maxX} ${maxY}" style="width:100%;min-width:740px;height:auto;display:block">
+          <defs>
+            <marker id="arrowHead" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+              <polygon points="0 0, 8 3, 0 6" fill="${cMuted}"/>
+            </marker>
+          </defs>
+          ${paths}
+          ${nodesSvg}
+        </svg>`;
+
+      const sel = nodeMap[selectedNodeId];
+      document.getElementById('flowInspector').innerHTML = `
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:6px">
+          <h4>${sel.title}</h4>
+          <span class="prc-Label prc-Label--accent">${sel.status}</span>
+        </div>
+        <div style="font-size:12px;color:var(--fgColor-muted)">${sel.sub}</div>
+        <div>
+          <div class="kv-row"><span class="kv-lbl">Tác nhân</span><span class="kv-val">${sel.actor}</span></div>
+          <div class="kv-row"><span class="kv-lbl">Đầu vào</span><span class="kv-val">${sel.in}</span></div>
+          <div class="kv-row"><span class="kv-lbl">Đầu ra</span><span class="kv-val">${sel.out}</span></div>
+        </div>
+        <div style="padding:8px 10px;border-radius:6px;background:var(--bgColor-default);border:1px solid var(--borderColor-default);font-size:12px">
+          <strong style="display:block;margin-bottom:2px">Quy tắc &amp; Xử lý ngoại lệ:</strong>
+          <span class="text-muted">${sel.rules}</span>
+        </div>`;
+
+      document.querySelectorAll('[data-node]').forEach(g => {
+        g.onclick = () => { selectedNodeId = g.dataset.node; renderFlowDiagram(); };
+      });
+    }
+
+    const REQS = [
+      { code:'REQ-01', grp:'Hệ thống', scope:'Core', title:'Tách thành Module Canteen / School Shop độc lập',
+        desc:'Đóng gói riêng dữ liệu sản phẩm, đơn hàng, ví trả trước và quyền vận hành thành 1 module độc lập; giao tiếp với hệ thống học sinh/tài chính qua interface rõ ràng để không làm ảnh hưởng các module khác.' },
+      { code:'REQ-02', grp:'POS & QR', scope:'Core', title:'POS sinh QRCode xác thực khi thanh toán Tiền trả trước',
+        desc:'Do máy tính POS không có FaceID, khi thu ngân chọn Tiền trả trước cho học sinh, hệ thống chuyển đơn sang trạng thái chờ xác nhận và sinh QRCode chứa orderCode + studentCode + nonce + thời gian hết hạn (60–90s).' },
+      { code:'REQ-03', grp:'POS & QR', scope:'Core', title:'POS tự động hoàn tất thanh toán khi nhận kết quả FaceID',
+        desc:'POS lắng nghe realtime (SignalR/WebSocket). Ngay khi App Vận hành xác thực FaceID thành công và Server trừ tiền trả trước xong, POS tự đóng modal QR, hoàn tất hóa đơn, in phiếu K80 và sẵn sàng phục vụ HS tiếp theo.' },
+      { code:'REQ-04', grp:'Mobile Vận hành', scope:'Core', title:'Quét QR đơn POS & Quét FaceID học sinh xác nhận chính chủ',
+        desc:'Nhân viên vận hành mở App Mobile, quét QR trên màn hình POS để tải đơn hàng, sau đó đưa camera quét FaceID của học sinh đứng tại quầy (giống điểm danh). Xác thực đúng học sinh mới gửi xác nhận thanh toán, chống đọc bừa mã bạn khác.' },
+      { code:'REQ-05', grp:'Mobile Vận hành', scope:'Core', title:'Tính năng lập đơn (Order) trực tiếp trên App Mobile',
+        desc:'Cho phép nhân viên vận hành chọn quầy, chọn món, chọn/nhận diện học sinh và xác nhận FaceID ngay trên App Mobile để bán hàng di động hoặc giảm tải giờ cao điểm; đơn đồng bộ tức thì vào ca bán & bếp.' },
+      { code:'REQ-06', grp:'Sản phẩm', scope:'Core', title:'Quản lý & Cập nhật Sản phẩm, Giá, Tồn kho, Dị ứng',
+        desc:'Cho phép tạo/cập nhật món ăn & hàng hóa School Shop theo từng quầy, chỉnh sửa giá bán (HS / GV), cập nhật tồn kho / bật-tắt "Hết món" ngay lập tức, gắn nhãn dị ứng & nhóm hạn chế; đồng bộ realtime ra POS và App Mobile.' },
+      { code:'REQ-07', grp:'Phụ huynh', scope:'Core', title:'App Phụ huynh: Xem lịch sử order & Cài đặt hạn mức/ngày',
+        desc:'Phụ huynh xem chi tiết các đơn con đã mua (tên món, quầy, thời gian, số tiền), nạp tiền trả trước và thiết lập hạn mức chi tiêu theo ngày + danh mục hạn chế/dị ứng. Phụ huynh không cần thao tác duyệt từng đơn tại quầy.' },
+      { code:'REQ-08', grp:'Hệ thống', scope:'Core', title:'Kiểm soát an toàn, chống race condition & phương án dự phòng',
+        desc:'Chặn trừ âm tiền trả trước / vượt hạn mức ngày khi có 2 giao dịch cùng lúc (atomic lock), tự động giải phóng đơn treo hết hạn QR, lưu log lịch sử nhân viên xác thực và có cơ chế dự phòng có kiểm soát khi lỗi camera.' },
+      { code:'REQ-09', grp:'POS & QR', scope:'Core', title:'Bán đa đơn song song, giữ đơn giờ cao điểm & chốt ca',
+        desc:'Hỗ trợ mở nhiều tab hóa đơn song song trên POS, giữ đơn (F2) khi học sinh chưa thanh toán kịp để bán cho bạn kế tiếp, xem lại lịch sử hóa đơn ca & hoàn trả/nhập lại kho.' },
+      { code:'REQ-10', grp:'Hệ thống', scope:'Optional', title:'Đồng bộ hạch toán Kế toán / ERP (FAST, MISA)',
+        desc:'[Optional – Bên thứ 3] Tự động đẩy bảng kê doanh thu theo quầy, phương thức thu, công nợ GV/NV sang hệ thống kế toán cuối ca/cuối ngày. Làm sẽ rất tiện cho kế toán đối soát và hạch toán.' },
+      { code:'REQ-11', grp:'POS & QR', scope:'Optional', title:'Xuất Hóa đơn điện tử (HĐĐT) từ máy tính tiền',
+        desc:'[Optional – Bên thứ 3] Tích hợp nhà cung cấp HĐĐT để phát hành hóa đơn khi khách lẻ/phụ huynh yêu cầu hoặc theo quy định hộ/đơn vị bán lẻ.' },
+      { code:'REQ-12', grp:'POS & QR', scope:'Optional', title:'Cổng VietQR động & Webhook gạch nợ ngân hàng tự động',
+        desc:'[Optional – Bên thứ 3] Sinh mã VietQR động theo từng giao dịch nạp tiền trả trước hoặc đơn thanh toán chuyển khoản tại quầy và nhận webhook ngân hàng tự động xác nhận đã nhận tiền.' },
+    ];
+
+    let reqScope = 'all', reqGrp = 'all';
+    function renderReqs() {
+      document.getElementById('cntAll').textContent = REQS.length;
+      document.getElementById('cntCore').textContent = REQS.filter(r => r.scope === 'Core').length;
+      document.getElementById('cntOpt').textContent = REQS.filter(r => r.scope === 'Optional').length;
+
+      const filtered = REQS
+        .filter(r => reqScope === 'all' || r.scope === reqScope)
+        .filter(r => reqGrp === 'all' || r.grp === reqGrp);
+
+      document.getElementById('reqTbody').innerHTML = filtered.map(r => `
+        <tr>
+          <td><span class="req-code">${r.code}</span></td>
+          <td><strong>${r.grp}</strong></td>
+          <td>
+            <span class="prc-Label ${r.scope === 'Optional' ? 'prc-Label--attention' : 'prc-Label--success'}">
+              ${r.scope === 'Optional' ? 'Optional (3rd)' : 'Core'}
+            </span>
+          </td>
+          <td><strong>${r.title}</strong></td>
+          <td class="text-muted">${r.desc}</td>
+        </tr>
+      `).join('');
+    }
+
+    document.getElementById('flowTabs').onclick = e => {
+      const btn = e.target.closest('[data-flow]');
+      if (!btn) return;
+      document.querySelectorAll('#flowTabs .flow-tab').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      activeFlowKey = btn.dataset.flow;
+      renderFlowDiagram();
+    };
+
+    document.getElementById('reqScopeFilter').onclick = e => {
+      const btn = e.target.closest('[data-scope]');
+      if (!btn) return;
+      document.querySelectorAll('#reqScopeFilter button').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      reqScope = btn.dataset.scope;
+      renderReqs();
+    };
+
+    document.getElementById('reqGroupFilter').onclick = e => {
+      const btn = e.target.closest('[data-grp]');
+      if (!btn) return;
+      document.querySelectorAll('#reqGroupFilter button').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      reqGrp = btn.dataset.grp;
+      renderReqs();
+    };
+
+    document.getElementById('toggleThemeBtn').onclick = () => {
+      const cur = document.documentElement.getAttribute('data-color-mode') === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-color-mode', cur);
+      renderFlowDiagram();
+    };
+
+    document.getElementById('docNav').onclick = e => {
+      const a = e.target.closest('a');
+      if (!a) return;
+      document.querySelectorAll('#docNav a').forEach(x => x.classList.remove('active'));
+      a.classList.add('active');
+    };
+
+    renderFlowDiagram();
+    renderReqs();
+  </script>
+</body>
+</html>
